@@ -785,6 +785,20 @@
       formMessage.textContent = message;
       formMessage.className = `form-message show ${type}`;
     }
+    function showOtpStep(message) {
+  otpStep = true;
+  signupFields.hidden = true;
+
+  signupFields.querySelectorAll("[required]").forEach((input) => {
+    input.required = false;
+  });
+
+  otpGroup.hidden = false;
+  otpInput.required = true;
+  resendCodeButton.hidden = false;
+  otpMessage.textContent = message;
+  submitButton.textContent = "Verify email";
+}
 
     function startOtpCountdown() {
       clearInterval(otpCountdownInterval);
@@ -835,9 +849,21 @@
 
         const data = await response.json();
 
-        if (!response.ok) {
-          throw new Error(data.message || "Could not resend the code.");
-        }
+        otpStep = true;
+      signupFields.hidden = true;
+
+      signupFields.querySelectorAll("[required]").forEach((input) => {
+        input.required = false;
+      });
+
+      otpGroup.hidden = false;
+      otpInput.required = true;
+      resendCodeButton.hidden = false;
+      resendCodeButton.disabled = false;
+      resendCodeButton.textContent = "Resend code";
+      otpMessage.textContent = `Continue verification for ${pendingSignup.email}.`;
+      otpTimer.textContent = "Enter the latest code or resend a new one.";
+      submitButton.textContent = "Verify email";
 
         otpMessage.textContent = data.message;
         showMessage(data.message, "success");
@@ -910,6 +936,11 @@ if (!otpStep && inviteCode && !/^\d{6}$/.test(inviteCode)) {
         showMessage("Enter the 6-digit verification code from your email.");
         return;
       }
+      if (otpStep && !/^\d{6}$/.test(otpInput.value.trim())) {
+  showMessage("Enter the six-digit verification code.");
+  otpInput.focus();
+  return;
+}
 
       submitButton.disabled = true;
       submitButton.textContent = otpStep ? "Verifying code..." : "Creating account...";
@@ -939,11 +970,24 @@ if (!otpStep && inviteCode && !/^\d{6}$/.test(inviteCode)) {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.message ||
-              (otpStep ? "Code verification failed." : "Could not create your account.")
-          );
-        }
+  // The backend creates the account, then returns 503 if OTP email delivery fails.
+  if (!otpStep && response.status === 503) {
+    pendingSignup = { companyName, name, email };
+    sessionStorage.setItem(
+      "ventrixcarrosPendingSignup",
+      JSON.stringify(pendingSignup)
+    );
+
+    showOtpStep("We couldn't send the code. Select Resend code to try again.");
+    showMessage(data.message || "Verification email delivery failed.");
+    return;
+  }
+
+  throw new Error(
+    data.message ||
+      (otpStep ? "Code verification failed." : "Could not create your account.")
+  );
+}
 
         if (!otpStep) {
           pendingSignup = { companyName, inviteCode, name, email };
@@ -956,23 +1000,10 @@ if (!otpStep && inviteCode && !/^\d{6}$/.test(inviteCode)) {
           sessionStorage.removeItem("ventrixcarrosReturnAfterLogin");
           sessionStorage.removeItem("ventrixcarrosPendingCheckout");
 
-          otpStep = true;
-          signupFields.hidden = true;
-          signupFields.querySelectorAll("[required]").forEach((input) => {
-            input.required = false;
-          });
-
-          otpGroup.hidden = false;
-          otpInput.required = true;
-          resendCodeButton.hidden = false;
-          otpMessage.textContent =
-            data.message || `A verification code was sent to ${email}.`;
-          startOtpCountdown();
-
-          submitButton.textContent = "Verify email";
-          showMessage("Check your email and enter the verification code.", "success");
-          otpInput.focus();
-          return;
+          showOtpStep(data.message || `A verification code was sent to ${email}.`);
+showMessage("Check your email and enter the verification code.", "success");
+otpInput.focus();
+return;
         }
 
         if (data.token) {

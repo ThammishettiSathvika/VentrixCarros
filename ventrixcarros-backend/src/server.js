@@ -30,6 +30,15 @@ Company.hasMany(User, {
   foreignKey: "company_id",
   as: "users",
 });
+User.hasMany(EmailChangeOtp, {
+  foreignKey: "user_id",
+  as: "emailChangeOtps",
+});
+
+EmailChangeOtp.belongsTo(User, {
+  foreignKey: "user_id",
+  as: "user",
+});
 Company.hasMany(Job, {
   foreignKey: "company_id",
   as: "jobs",
@@ -42,6 +51,25 @@ Job.belongsTo(Company, {
 User.hasOne(Candidate, {
   foreignKey: "user_id",
   as: "candidateProfile",
+});
+Company.hasMany(CompanyInvitation, {
+  foreignKey: "company_id",
+  as: "invitations",
+});
+
+CompanyInvitation.belongsTo(Company, {
+  foreignKey: "company_id",
+  as: "company",
+});
+
+User.hasMany(CompanyInvitation, {
+  foreignKey: "invited_by",
+  as: "sentCompanyInvitations",
+});
+
+CompanyInvitation.belongsTo(User, {
+  foreignKey: "invited_by",
+  as: "inviter",
 });
 
 Candidate.belongsTo(User, {
@@ -139,6 +167,44 @@ Shortlist.belongsTo(Company, {
 User.hasMany(Shortlist, {
   foreignKey: "added_by",
   as: "shortlistAdditions",
+});
+Company.hasMany(Message, {
+  foreignKey: "company_id",
+  as: "messages",
+});
+
+Message.belongsTo(Company, {
+  foreignKey: "company_id",
+  as: "company",
+});
+
+Candidate.hasMany(Message, {
+  foreignKey: "candidate_id",
+  as: "messages",
+});
+
+Message.belongsTo(Candidate, {
+  foreignKey: "candidate_id",
+  as: "candidate",
+});
+
+User.hasMany(Message, {
+  foreignKey: "sender_user_id",
+  as: "sentMessages",
+});
+User.hasMany(ActivityLog, {
+  foreignKey: "admin_id",
+  as: "activityLogs",
+});
+
+ActivityLog.belongsTo(User, {
+  foreignKey: "admin_id",
+  as: "admin",
+});
+
+Message.belongsTo(User, {
+  foreignKey: "sender_user_id",
+  as: "sender",
 });
 
 Shortlist.belongsTo(User, {

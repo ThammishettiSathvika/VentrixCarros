@@ -38,7 +38,7 @@ async function login(req, res, next) {
   }
 }
 
-async function verifyOtp(req, res, next) {
+async function verifyOtp(req, res) {
   try {
     const result = await authService.verifyLoginOtp(req.body);
 
@@ -50,7 +50,15 @@ async function verifyOtp(req, res, next) {
       ...result,
     });
   } catch (error) {
-    next(error);
+    const status = Number.isInteger(error.status) ? error.status : 500;
+
+    res.status(status).json({
+      success: false,
+      message:
+        status < 500
+          ? error.message
+          : "Could not verify the code. Please try again.",
+    });
   }
 }
 

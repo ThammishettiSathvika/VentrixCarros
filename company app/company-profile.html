@@ -553,6 +553,17 @@
       color: var(--electric-blue);
       transform: translateY(-2px);
     }
+    #profileButton {
+  overflow: hidden;
+  padding: 0;
+}
+
+#profileCompanyLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
 
     /* Sections */
     .section-grid {
@@ -800,6 +811,12 @@
       body {
         grid-template-columns: 1fr;
       }
+      .profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
 
       .sidebar {
         position: relative;
@@ -1021,11 +1038,17 @@
   <button class="icon-btn" id="notificationButton" title="Notifications">🔔</button>
 
   <div class="profile-wrap">
-    <button class="avatar-btn" id="profileButton" title="Profile">VC</button>
+    <button class="avatar-btn" id="profileButton" title="Company profile">
+  <img id="profileCompanyLogo" alt="Company logo" hidden>
+  <span id="profileInitials">KH</span>
+</button>
 
     <div class="profile-panel" id="profilePanel">
       <div class="profile-header">
-        <div class="profile-avatar">VC</div>
+        <div class="profile-avatar">
+  <img id="profilePanelCompanyLogo" alt="Company logo" hidden>
+  <span id="profilePanelInitials">VC</span>
+</div>
         <div>
           <strong>VentrixCarros</strong>
           <span>Company Account</span>
@@ -1413,6 +1436,22 @@ function renderBranding(company) {
     ...DEFAULT_BRAND_COLORS,
     ...(company.brand_colors || {}),
   };
+  function renderHeaderCompanyLogo(company) {
+  const logo = document.getElementById("profileCompanyLogo");
+  const initials = document.getElementById("profileInitials");
+
+  if (!logo || !initials) return;
+
+  if (company?.logo_data) {
+    logo.src = company.logo_data;
+    logo.hidden = false;
+    initials.hidden = true;
+  } else {
+    logo.removeAttribute("src");
+    logo.hidden = true;
+    initials.hidden = false;
+  }
+}
 
   document.documentElement.style.setProperty("--electric-blue", colors.primary);
   document.documentElement.style.setProperty("--royal-blue", colors.secondary);
@@ -1440,6 +1479,22 @@ function renderBranding(company) {
     preview.appendChild(image);
   } else {
     preview.textContent = "V";
+  }
+}
+function renderHeaderCompanyLogo(company) {
+  const logo = document.getElementById("profileCompanyLogo");
+  const initials = document.getElementById("profileInitials");
+
+  if (!logo || !initials) return;
+
+  if (company && company.logo_data) {
+    logo.src = company.logo_data;
+    logo.hidden = false;
+    initials.hidden = true;
+  } else {
+    logo.removeAttribute("src");
+    logo.hidden = true;
+    initials.hidden = false;
   }
 }
 
@@ -1480,6 +1535,15 @@ async function saveBranding(logoData, brandColors, button) {
     }
 
     currentCompany = data.company;
+    renderHeaderCompanyLogo(currentCompany);
+    const logo = document.getElementById("profileCompanyLogo");
+const initials = document.getElementById("profileInitials");
+
+if (currentCompany.logo_data) {
+  logo.src = currentCompany.logo_data;
+  logo.hidden = false;
+  initials.hidden = true;
+}
     renderBranding(currentCompany);
     showError("Company branding saved.");
   } catch (error) {
@@ -1746,6 +1810,7 @@ async function loadCompany() {
     }
 
     currentCompany = data.company;
+    renderHeaderCompanyLogo(currentCompany);
 
     if (!currentCompany) return false;
 

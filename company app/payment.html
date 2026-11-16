@@ -1062,6 +1062,22 @@
         window.location.href = "login.html";
       }, 1800);
     }
+    async function loadCheckoutLogo() {
+  const response = await fetch("./ventrix-logo-mark.png");
+  if (!response.ok) {
+    throw new Error("Could not load the VentrixCarros logo.");
+  }
+
+  const blob = await response.blob();
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read the logo image."));
+    reader.readAsDataURL(blob);
+  });
+}
+    
 
     async function startRazorpayCheckout(token, isOnboarding) {
       if (!activePlan) {
@@ -1098,13 +1114,14 @@
           "The backend did not return the required Razorpay order details."
         );
       }
+      const checkoutLogo = await loadCheckoutLogo();
 
       const options = {
   key: order.keyId,
   amount: order.amount,
   currency: order.currency,
   name: "VentrixCarros",
-  image: new URL("./ventrix-logo-mark.png", window.location.href).href,
+  image: checkoutLogo,
   description: order.planName + " monthly subscription",
   order_id: order.orderId,
   prefill: {

@@ -38,6 +38,9 @@ async function createSubscriptionOrder(userId, planId) {
   if (!Number.isSafeInteger(amountInPaise) || amountInPaise <= 0) {
     throw new Error("The plan price is invalid.");
   }
+  if (!razorpay) {
+  throw paymentUnavailableError();
+}
 
   const order = await razorpay.orders.create({
     amount: amountInPaise,
@@ -107,6 +110,11 @@ function addOneMonthClamped(date) {
 
   result.setDate(Math.min(originalDay, lastDayOfTargetMonth));
   return result;
+}
+function paymentUnavailableError() {
+  const error = new Error("Online payments are not configured.");
+  error.status = 503;
+  return error;
 }
 
 async function ensureInvoiceForPayment(payment, transaction) {
@@ -197,6 +205,9 @@ async function verifySubscriptionPayment(userId, details) {
   ) {
     throw new Error("Payment signature is invalid.");
   }
+  if (!razorpay) {
+  throw paymentUnavailableError();
+}
 
   const razorpayPayment = await razorpay.payments.fetch(paymentId);
   const expectedAmountInPaise = Math.round(Number(payment.amount) * 100);

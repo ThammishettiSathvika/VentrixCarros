@@ -9,7 +9,11 @@ const sequelize = new Sequelize(
   process.env.DB_PASSWORD,
   {
     host: process.env.DB_HOST,
+<<<<<<< HEAD
     port: Number(process.env.DB_PORT || 24946),
+=======
+    port: Number(process.env.DB_PORT || 3306),
+>>>>>>> 2a3a652 (Update company app)
     dialect: "mysql",
     logging: false,
     dialectOptions: useTls

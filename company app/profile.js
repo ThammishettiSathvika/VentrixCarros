@@ -46,9 +46,25 @@ document.addEventListener("DOMContentLoaded", () => {
       ? words.slice(0, 2).map((word) => word[0]).join("").toUpperCase()
       : name.slice(0, 2).toUpperCase();
 
-  document.querySelectorAll(".avatar-btn, .profile-avatar").forEach((element) => {
+  document.querySelectorAll(".avatar-btn").forEach((element) => {
+  const initialsElement = element.querySelector("#profileInitials");
+
+  if (initialsElement) {
+    initialsElement.textContent = initials;
+  } else if (!element.querySelector("img")) {
     element.textContent = initials;
-  });
+  }
+});
+
+document.querySelectorAll(".profile-avatar").forEach((element) => {
+  const initialsElement = element.querySelector("#profilePanelInitials");
+
+  if (initialsElement) {
+    initialsElement.textContent = initials;
+  } else if (!element.querySelector("img")) {
+    element.textContent = initials;
+  }
+});
 
   const profileHeader = document.querySelector(".profile-header");
 
