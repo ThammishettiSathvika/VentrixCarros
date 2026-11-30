@@ -230,13 +230,42 @@
   color: var(--deep-navy);
 }
 
-.brand-logo {
-  width: 60px;
-  height: 60px;
-  object-fit: contain;
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+  border: 1px solid var(--light-blue);
   border-radius: 10px;
-  display: block;
+  background: var(--white);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
 }
+
+.menu-toggle span {
+  display: block;
+  width: 21px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--deep-navy);
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.menu-toggle[aria-expanded="true"] span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
 
     .nav {
       display: flex;
@@ -825,24 +854,60 @@ object-fit: cover;
     }
 
     /* Responsive */
-    @media (max-width: 1000px) {
-      .hero-grid,
-      .feature-grid {
-        grid-template-columns: 1fr;
-      }
+@media (max-width: 1000px) {
+  .hero-grid,
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
 
-      .feature-card.wide {
-        grid-column: span 1;
-      }
+  .hero-grid {
+    gap: 45px;
+  }
 
-      .workflow {
-        grid-template-columns: repeat(2, 1fr);
-      }
+  .feature-card.wide {
+    grid-column: span 1;
+  }
 
-      .nav {
-        display: none;
-      }
-    }
+  .workflow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 101;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 20px 18px;
+    background: rgba(255,255,255,.98);
+    border: 1px solid var(--light-blue);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 14px 28px rgba(5,10,48,.12);
+  }
+
+  .nav.active {
+    display: flex;
+  }
+
+  .nav a {
+    display: block;
+    padding: 12px 0;
+  }
+
+  .nav .btn-start {
+    margin-top: 8px;
+    text-align: center;
+  }
+}
 
     @media (max-width: 600px) {
   .workflow {
@@ -1215,11 +1280,24 @@ object-fit: cover;
 <header class="header">
   <div class="container header-inner">
     <div class="brand">
-      <img src="./ventrix-logo-mark.png" alt="VentrixCarros Logo" class="brand-logo">
-      VentrixCarros
-    </div>
+  <img src="./ventrix-logo-mark.png" alt="VentrixCarros Logo" class="brand-logo">
+  VentrixCarros
+</div>
 
-      <nav class="nav">
+<button
+  class="menu-toggle"
+  id="menuToggle"
+  type="button"
+  aria-label="Open navigation menu"
+  aria-expanded="false"
+  aria-controls="mobileNav"
+>
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+
+<nav class="nav" id="mobileNav">
         <a href="#features">Features</a>
         <a href="#workflow">How it works</a>
         <a href="#pricing">Pricing</a>
@@ -1925,7 +2003,52 @@ chatbotInput.addEventListener("keydown", function (event) {
 });
 </script>
 
+<!-- Mobile Navigation Script -->
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileNav = document.getElementById("mobileNav");
 
+    if (!menuToggle || !mobileNav) return;
+
+    function closeMobileNav() {
+      mobileNav.classList.remove("active");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation menu");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = mobileNav.classList.toggle("active");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation menu" : "Open navigation menu"
+      );
+    });
+
+    mobileNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMobileNav);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (
+        mobileNav.classList.contains("active") &&
+        !mobileNav.contains(event.target) &&
+        !menuToggle.contains(event.target)
+      ) {
+        closeMobileNav();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 1000) closeMobileNav();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMobileNav();
+    });
+  });
+</script>
 
 </body>
 </html>

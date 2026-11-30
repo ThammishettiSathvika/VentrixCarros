@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -22,14 +23,31 @@ const telecallerRoutes = require("./routes/telecallerRoutes");
 
 const app = express();
 
+// Security
 app.use(helmet());
+
+// CORS configuration
+const allowedOrigins = [
+  "http://127.0.0.1:5500",
+  "http://localhost:5500",
+  "https://ventrixhire.netlify.app",
+  process.env.FRONTEND_URL
+].filter(Boolean);
 
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL,
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true
   })
 );
 
+// Handle JSON requests
 app.use(
   express.json({
     limit: "1mb",
@@ -37,16 +55,27 @@ app.use(
       if (req.originalUrl.startsWith("/api/payments/webhook")) {
         req.rawBody = Buffer.from(buffer);
       }
-    },
+    }
   })
 );
 
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 200 }));
+// Rate limiting
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 200
+  })
+);
 
+// Health check
 app.get("/api/health", (req, res) => {
-  res.json({ success: true, message: "VentrixCarros API is running" });
+  res.json({
+    success: true,
+    message: "VentrixCarros API is running"
+  });
 });
 
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/jobs", jobRoutes);
@@ -64,19 +93,23 @@ app.use("/api/support", supportRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/telecaller", telecallerRoutes);
 
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: "Route not found",
+    message: "Route not found"
   });
 });
 
+// Error handler
 app.use((err, req, res, next) => {
   console.error(err);
 
   res.status(err.status || 500).json({
     success: false,
-    message: err.status ? err.message : "Internal server error",
+    message: err.status
+      ? err.message
+      : "Internal server error"
   });
 });
 
