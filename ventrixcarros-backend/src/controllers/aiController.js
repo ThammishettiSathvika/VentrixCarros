@@ -5,10 +5,32 @@ async function screenCandidates(req, res, next) {
   try {
     const results = await aiService.screenCandidates(
       req.user.id,
-      Number(req.body.jobId)
+      Number(req.body.jobId),
+      req.body.candidateId ? Number(req.body.candidateId) : undefined
     );
 
     res.json({ success: true, results });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function screenCandidateResume(req, res, next) {
+  try {
+    if (!req.file) {
+      const error = new Error("Upload a candidate resume.");
+      error.status = 400;
+      throw error;
+    }
+
+    const result = await aiService.screenCandidateResume(
+      req.user.id,
+      Number(req.body.jobId),
+      Number(req.body.candidateId),
+      req.file
+    );
+
+    res.json({ success: true, result });
   } catch (error) {
     next(error);
   }
@@ -83,6 +105,7 @@ async function optimizeHiringWorkflow(req, res, next) {
 
 module.exports = {
   screenCandidates,
+  screenCandidateResume,
   generateJobDescription,
   generateInterviewQuestions,
   analyzeSkillGap,

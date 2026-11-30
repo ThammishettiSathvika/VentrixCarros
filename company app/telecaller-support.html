@@ -1,0 +1,704 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telecaller Support | VentrixCarros</title>
+<script src="config.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fc;
+    color: #17243b;
+}
+
+header {
+    background: #102b50;
+    color: white;
+    padding: 18px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.brand { font-size: 20px; font-weight: bold; }
+header small { color: #c8d8ed; }
+
+button, input, select, textarea { font: inherit; }
+
+button {
+    cursor: pointer;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-weight: 600;
+}
+
+.logout {
+    background: white;
+    color: #102b50;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 28px auto;
+    padding: 0 22px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.heading h1 { margin: 0 0 7px; font-size: 27px; }
+.heading p { margin: 0; color: #64748b; }
+
+.primary {
+    background: #1765c1;
+    color: white;
+}
+
+.secondary {
+    background: #e8f0fb;
+    color: #174b85;
+}
+
+.danger {
+    background: #fee8e8;
+    color: #a52626;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stat, .panel {
+    background: white;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20, 50, 90, .04);
+}
+
+.stat { padding: 20px; }
+.stat span { color: #68778d; font-size: 14px; }
+.stat strong { display: block; font-size: 27px; margin-top: 10px; }
+
+.panel { padding: 20px; margin-bottom: 22px; }
+.panel h2 { margin: 0 0 17px; font-size: 19px; }
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d5deeb;
+    border-radius: 7px;
+    background: white;
+    color: #17243b;
+}
+
+textarea { min-height: 95px; resize: vertical; }
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #b8d5f8;
+    border-color: #2876cb;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf0f5;
+    text-align: left;
+    font-size: 14px;
+    vertical-align: top;
+}
+
+th {
+    color: #64748b;
+    background: #f8faff;
+    font-weight: 600;
+}
+
+td strong { display: block; margin-bottom: 5px; }
+.muted { color: #718096; font-size: 12px; }
+
+.status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 12px;
+    background: #eaf1fb;
+    color: #24558c;
+}
+
+.status.converted { background: #e3f7eb; color: #187342; }
+.status.closed { background: #edf0f3; color: #526071; }
+.status.follow_up { background: #fff2d9; color: #91600b; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.actions button { font-size: 12px; padding: 8px 10px; }
+
+.empty, .message {
+    padding: 22px;
+    text-align: center;
+    color: #64748b;
+}
+
+.error { color: #b42318; }
+.success { color: #167344; }
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #40516a;
+}
+
+.full { grid-column: 1 / -1; }
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 25, 45, .55);
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.modal.show {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 720px;
+    background: white;
+    border-radius: 13px;
+    padding: 25px;
+    margin: auto;
+}
+
+.modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.modal-head h2 { margin: 0; }
+.close { background: #edf2f8; color: #263b56; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+@media(max-width: 850px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .filters { grid-template-columns: 1fr 1fr; }
+}
+
+@media(max-width: 550px) {
+    header { padding: 16px; }
+    .container { padding: 0 12px; margin-top: 20px; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+    .stat { padding: 14px; }
+    .stat strong { font-size: 22px; }
+    .filters, .details-grid { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+    .panel { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="brand">VENTRIXCARROS</div>
+        <small>Telecaller Customer Support Dashboard</small>
+    </div>
+    <button class="logout" id="logoutButton">Logout</button>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <div>
+            <h1>Customer Support Enquiries</h1>
+            <p>Manage customer enquiries, contact customers and create support tickets.</p>
+        </div>
+        <button class="primary" id="refreshButton">Refresh Enquiries</button>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <span>Total Enquiries</span>
+            <strong id="totalCount">0</strong>
+        </div>
+        <div class="stat">
+            <span>New Enquiries</span>
+            <strong id="newCount">0</strong>
+        </div>
+        <div class="stat">
+            <span>Follow-ups</span>
+            <strong id="followCount">0</strong>
+        </div>
+        <div class="stat">
+            <span>Converted Tickets</span>
+            <strong id="convertedCount">0</strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Customer Enquiry List</h2>
+
+        <div class="filters">
+            <input id="searchInput" type="search"
+                   placeholder="Search name, phone, email or subject">
+
+            <select id="statusFilter">
+                <option value="">All statuses</option>
+                <option value="new">New</option>
+                <option value="contacted">Contacted</option>
+                <option value="follow_up">Follow-up</option>
+                <option value="converted">Converted</option>
+                <option value="closed">Closed</option>
+            </select>
+
+            <select id="departmentFilter">
+                <option value="">All departments</option>
+                <option value="IT / Technical">IT / Technical</option>
+                <option value="Billing">Billing</option>
+                <option value="Subscription">Subscription</option>
+                <option value="General Support">General Support</option>
+            </select>
+
+            <button class="secondary" id="clearFilters">Clear Filters</button>
+        </div>
+
+        <div id="pageMessage" class="message">Loading customer enquiries...</div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Contact</th>
+                        <th>Enquiry</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="queryTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-head">
+            <h2>Manage Customer Enquiry</h2>
+            <button class="close" id="closeModal">Close</button>
+        </div>
+
+        <div id="customerDetails" class="panel"></div>
+
+        <form id="editForm">
+            <div class="details-grid">
+
+                <div class="field">
+                    <label for="editDepartment">Department</label>
+                    <select id="editDepartment">
+                        <option>IT / Technical</option>
+                        <option>Billing</option>
+                        <option>Subscription</option>
+                        <option>General Support</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="editStatus">Enquiry Status</label>
+                    <select id="editStatus">
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="follow_up">Follow-up</option>
+                        <option value="converted">Converted</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label for="editNotes">Call Notes / Actual Customer Issue</label>
+                    <textarea id="editNotes"
+                        placeholder="Enter the details discussed with the customer..."></textarea>
+                </div>
+
+                <div class="field full">
+                    <label for="editFollowUp">Follow-up Date and Time</label>
+                    <input type="datetime-local" id="editFollowUp">
+                </div>
+
+            </div>
+
+            <div id="editMessage" class="message"></div>
+
+            <div class="form-actions">
+                <button type="button" class="secondary" id="cancelEdit">Cancel</button>
+                <button type="submit" class="primary" id="saveButton">Save Changes</button>
+                <button type="button" class="primary" id="convertButton">Create Support Ticket</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(() => {
+    const API_BASE_URL = window.APP_CONFIG?.API_BASE_URL;
+
+    const token = localStorage.getItem("ventrixcarrosToken");
+    let currentUser = {};
+
+    try {
+        currentUser = JSON.parse(
+            localStorage.getItem("ventrixcarrosUser") || "{}"
+        );
+    } catch (error) {
+        currentUser = {};
+    }
+
+    if (!API_BASE_URL) {
+        document.body.innerHTML =
+            "<h2 style='padding:30px'>API configuration is missing. Please check config.js.</h2>";
+        return;
+    }
+
+    if (!token) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    if (!["telecaller", "admin"].includes(currentUser.role)) {
+        document.body.innerHTML =
+            "<h2 style='padding:30px'>Access denied. Please log in with a telecaller or admin account.</h2>";
+        return;
+    }
+
+    const table = document.getElementById("queryTable");
+    const pageMessage = document.getElementById("pageMessage");
+    const modal = document.getElementById("editModal");
+
+    let queries = [];
+    let selectedQuery = null;
+
+    async function apiRequest(path, options = {}) {
+        const response = await fetch(API_BASE_URL + path, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+                ...(options.headers || {})
+            }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || "Request failed. Please try again.");
+        }
+
+        return data;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    function updateStats() {
+        document.getElementById("totalCount").textContent = queries.length;
+        document.getElementById("newCount").textContent =
+            queries.filter(q => q.status === "new").length;
+        document.getElementById("followCount").textContent =
+            queries.filter(q => q.status === "follow_up").length;
+        document.getElementById("convertedCount").textContent =
+            queries.filter(q => q.status === "converted").length;
+    }
+
+    function renderQueries() {
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const status = document.getElementById("statusFilter").value;
+        const department = document.getElementById("departmentFilter").value;
+
+        const filtered = queries.filter(q => {
+            const searchable = [
+                q.customer_name, q.phone_number, q.email,
+                q.subject, q.company_name, q.description
+            ].join(" ").toLowerCase();
+
+            return searchable.includes(search) &&
+                (!status || q.status === status) &&
+                (!department || q.department === department);
+        });
+
+        table.innerHTML = "";
+
+        if (!filtered.length) {
+            pageMessage.textContent = "No matching customer enquiries found.";
+            pageMessage.style.display = "block";
+            return;
+        }
+
+        pageMessage.style.display = "none";
+
+        filtered.forEach(q => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>
+                    <strong>${escapeHTML(q.customer_name)}</strong>
+                    <span class="muted">${escapeHTML(q.company_name)}</span>
+                </td>
+                <td>
+                    <a href="tel:${escapeHTML(q.phone_number)}">${escapeHTML(q.phone_number)}</a>
+                    <br>
+                    <a href="mailto:${escapeHTML(q.email)}">${escapeHTML(q.email)}</a>
+                </td>
+                <td>
+                    <strong>${escapeHTML(q.subject)}</strong>
+                    <span class="muted">${escapeHTML(q.description)}</span>
+                </td>
+                <td>${escapeHTML(q.department)}</td>
+                <td>${escapeHTML(q.priority)}</td>
+                <td>
+                    <span class="status ${escapeHTML(q.status)}">
+                        ${escapeHTML(q.status.replace("_", " "))}
+                    </span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="primary edit-button">Manage</button>
+                    </div>
+                </td>
+            `;
+
+            row.querySelector(".edit-button").addEventListener("click", () => {
+                openEditor(q.id);
+            });
+
+            table.appendChild(row);
+        });
+    }
+
+    async function loadQueries() {
+        pageMessage.textContent = "Loading customer enquiries...";
+        pageMessage.style.display = "block";
+        table.innerHTML = "";
+
+        try {
+            const data = await apiRequest("/telecaller/queries");
+            queries = Array.isArray(data.queries) ? data.queries : [];
+            updateStats();
+            renderQueries();
+        } catch (error) {
+            pageMessage.textContent = error.message;
+            pageMessage.className = "message error";
+        }
+    }
+
+    function openEditor(id) {
+        selectedQuery = queries.find(q => String(q.id) === String(id));
+
+        if (!selectedQuery) return;
+
+        document.getElementById("customerDetails").innerHTML = `
+            <strong>${escapeHTML(selectedQuery.customer_name)}</strong>
+            <p>Phone: <a href="tel:${escapeHTML(selectedQuery.phone_number)}">${escapeHTML(selectedQuery.phone_number)}</a></p>
+            <p>Email: <a href="mailto:${escapeHTML(selectedQuery.email)}">${escapeHTML(selectedQuery.email)}</a></p>
+            <p>Company: ${escapeHTML(selectedQuery.company_name)}</p>
+            <p>Subject: ${escapeHTML(selectedQuery.subject)}</p>
+            <p>Description: ${escapeHTML(selectedQuery.description)}</p>
+            <p>Priority: ${escapeHTML(selectedQuery.priority)}</p>
+            <p>Ticket ID: ${escapeHTML(selectedQuery.support_ticket_id || "Not created")}</p>
+        `;
+
+        document.getElementById("editDepartment").value =
+            selectedQuery.department || "General Support";
+
+        document.getElementById("editStatus").value =
+            selectedQuery.status || "new";
+
+        document.getElementById("editNotes").value =
+            selectedQuery.call_notes || "";
+
+        document.getElementById("editFollowUp").value =
+            selectedQuery.follow_up_at
+                ? new Date(selectedQuery.follow_up_at).toISOString().slice(0, 16)
+                : "";
+
+        document.getElementById("editMessage").textContent = "";
+
+        document.getElementById("convertButton").style.display =
+            selectedQuery.support_ticket_id ? "none" : "inline-block";
+
+        modal.classList.add("show");
+    }
+
+    function closeEditor() {
+        modal.classList.remove("show");
+        selectedQuery = null;
+    }
+
+    document.getElementById("editForm").addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!selectedQuery) return;
+
+        const button = document.getElementById("saveButton");
+        const message = document.getElementById("editMessage");
+
+        button.disabled = true;
+        message.textContent = "Saving changes...";
+
+        const payload = {
+            department: document.getElementById("editDepartment").value,
+            status: document.getElementById("editStatus").value,
+            call_notes: document.getElementById("editNotes").value,
+            follow_up_at: document.getElementById("editFollowUp").value || null
+        };
+
+        try {
+            await apiRequest("/telecaller/queries/" + selectedQuery.id, {
+                method: "PATCH",
+                body: JSON.stringify(payload)
+            });
+
+            message.className = "message success";
+            message.textContent = "Enquiry updated successfully.";
+
+            await loadQueries();
+
+            const updatedId = selectedQuery.id;
+            const updated = queries.find(q => String(q.id) === String(updatedId));
+
+            if (updated) openEditor(updatedId);
+            else closeEditor();
+
+        } catch (error) {
+            message.className = "message error";
+            message.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    document.getElementById("convertButton").addEventListener("click", async () => {
+        if (!selectedQuery) return;
+
+        const button = document.getElementById("convertButton");
+        const message = document.getElementById("editMessage");
+
+        if (!confirm("Create a formal support ticket for this enquiry?")) return;
+
+        button.disabled = true;
+        message.textContent = "Creating support ticket...";
+
+        try {
+            const result = await apiRequest(
+                "/telecaller/queries/" + selectedQuery.id + "/convert",
+                { method: "POST", body: JSON.stringify({}) }
+            );
+
+            message.className = "message success";
+            message.textContent =
+                result.message + (result.ticket?.id ? " Ticket ID: " + result.ticket.id : "");
+
+            await loadQueries();
+
+            if (result.query) {
+                openEditor(result.query.id);
+            } else {
+                closeEditor();
+            }
+
+        } catch (error) {
+            message.className = "message error";
+            message.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", loadQueries);
+    document.getElementById("searchInput").addEventListener("input", renderQueries);
+    document.getElementById("statusFilter").addEventListener("change", renderQueries);
+    document.getElementById("departmentFilter").addEventListener("change", renderQueries);
+
+    document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("statusFilter").value = "";
+        document.getElementById("departmentFilter").value = "";
+        renderQueries();
+    });
+
+    document.getElementById("closeModal").addEventListener("click", closeEditor);
+    document.getElementById("cancelEdit").addEventListener("click", closeEditor);
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+        localStorage.removeItem("ventrixcarrosToken");
+        localStorage.removeItem("ventrixcarrosUser");
+        window.location.href = "login.html";
+    });
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) closeEditor();
+    });
+
+    loadQueries();
+})();
+</script>
+
+</body>
+</html>

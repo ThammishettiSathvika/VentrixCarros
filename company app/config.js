@@ -1,4 +1,3 @@
-
 window.APP_CONFIG = {
-  API_BASE_URL: "https://ventrixcarros-api-oc3t.onrender.com/api",
+  API_BASE_URL: "http://127.0.0.1:5000/api",
 };

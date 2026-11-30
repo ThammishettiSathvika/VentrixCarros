@@ -89,7 +89,67 @@ async function sendCompanyInviteEmail(email, companyName, code) {
   });
 }
 
+async function sendRenewalReminderEmail(email, companyName, planName, expiryDate) {
+  const safeCompanyName = escapeHTML(companyName);
+  const safePlanName = escapeHTML(planName);
+  const safeExpiryDate = escapeHTML(expiryDate);
+
+  await sendEmail({
+    email,
+    subject: "Your VentrixCarros subscription expires in 3 days",
+    text:
+      `Hello ${companyName},\n\n` +
+      `Your ${planName} subscription will expire on ${expiryDate}.\n` +
+      `Please renew before the expiry date to continue using VentrixCarros services.\n\n` +
+      `Log in to your VentrixCarros account and visit the Subscription page to renew.\n\n` +
+      `Thank you,\nVentrixCarros Team`,
+    html: `
+      <p>Hello <strong>${safeCompanyName}</strong>,</p>
+      <p>Your <strong>${safePlanName}</strong> subscription will expire in 3 days.</p>
+      <p>Expiry date: <strong>${safeExpiryDate}</strong></p>
+      <p>Please renew before the expiry date to continue using VentrixCarros services.</p>
+      <p>Log in to your VentrixCarros account and visit the Subscription page to renew.</p>
+      <p>Thank you,<br>VentrixCarros Team</p>
+    `,
+  });
+}
+
+async function sendCandidateShortlistedEmail({
+  candidateName,
+  candidateEmail,
+  companyName,
+  jobTitle,
+}) {
+  const safeCandidateName = escapeHTML(candidateName);
+  const safeCompanyName = escapeHTML(companyName);
+  const safeJobTitle = escapeHTML(jobTitle);
+
+  await sendEmail({
+    email: candidateEmail,
+    subject: `Congratulations! You Have Been Shortlisted – ${companyName}`,
+    text:
+      `Dear ${candidateName},\n\n` +
+      `Congratulations!\n\n` +
+      `We are pleased to inform you that you have been shortlisted for the position of ${jobTitle} at ${companyName}.\n\n` +
+      `After reviewing your profile, skills and qualifications, we are happy to inform you that your application has been shortlisted.\n\n` +
+      `Our recruitment team will contact you shortly regarding the next steps in the selection process.\n\n` +
+      `Thank you for your interest in ${companyName}.\n\n` +
+      `Best regards,\n${companyName}\nRecruitment Team`,
+    html: `
+      <p>Dear <strong>${safeCandidateName}</strong>,</p>
+      <p><strong>Congratulations!</strong></p>
+      <p>We are pleased to inform you that you have been shortlisted for the position of <strong>${safeJobTitle}</strong> at <strong>${safeCompanyName}</strong>.</p>
+      <p>After reviewing your profile, skills and qualifications, we are happy to inform you that your application has been shortlisted.</p>
+      <p>Our recruitment team will contact you shortly regarding the next steps in the selection process.</p>
+      <p>Thank you for your interest in <strong>${safeCompanyName}</strong>.</p>
+      <p>Best regards,<br><strong>${safeCompanyName}</strong><br>Recruitment Team</p>
+    `,
+  });
+}
+
 module.exports = {
   sendOtpEmail,
   sendCompanyInviteEmail,
+  sendRenewalReminderEmail,
+  sendCandidateShortlistedEmail,
 };

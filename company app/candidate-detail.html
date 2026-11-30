@@ -654,6 +654,26 @@
             </div>
           </section>
 
+          <section class="panel reveal-up" id="screeningResultPanel" hidden>
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Automated screening result</h2>
+                <p class="panel-sub">Evidence-based assessment for this application and job</p>
+              </div>
+              <span class="tag" id="aiDecisionBadge">REVIEW REQUIRED</span>
+            </div>
+            <p><strong>Reason:</strong> <span id="aiDecisionReason">Not available</span></p>
+            <p><strong>Experience match:</strong> <span id="aiExperienceMatch">Not available</span></p>
+            <p><strong>Screening summary:</strong> <span id="aiScreeningSummary">Not available</span></p>
+            <p><strong>Matched skills:</strong> <span id="aiMatchedSkills">None listed</span></p>
+            <p><strong>Missing skills:</strong> <span id="aiMissingSkills">None listed</span></p>
+            <p><strong>Matched qualifications:</strong> <span id="aiMatchedQualifications">None listed</span></p>
+            <p><strong>Missing qualifications:</strong> <span id="aiMissingQualifications">None listed</span></p>
+            <p><strong>Strengths:</strong> <span id="aiStrengths">None listed</span></p>
+            <p><strong>Weaknesses:</strong> <span id="aiWeaknesses">None listed</span></p>
+            <p><strong>Shortlist email:</strong> <span id="aiEmailStatus">Not applicable</span></p>
+          </section>
+
           <section class="panel reveal-up delay-2">
             <div class="panel-head">
               <div>
@@ -1025,14 +1045,73 @@
       : "radial-gradient(circle at center, white 57%, transparent 58%), conic-gradient(var(--light-blue) 100%, var(--light-blue) 0)";
 
     document.querySelector(".score-copy strong").textContent = hasScore
-      ? "AI match score"
+      ? "AI screening score"
       : "No AI score available";
 
     document.querySelector(".score-copy > span").textContent = hasScore
-      ? "This score is advisory. Review the candidate’s application and qualifications yourself."
+      ? application.screening_details?.decision
+        ? `AI decision: ${application.screening_details.decision}. See the job-specific evidence and criteria below.`
+        : "No automated decision is recorded for this score. Review the candidate’s application and qualifications."
       : "No score has been saved for this application.";
 
     document.querySelector(".score-points").replaceChildren();
+    const screeningDetails = application.screening_details || {};
+    const screeningResultPanel = document.getElementById("screeningResultPanel");
+    if (screeningDetails.decision) {
+      screeningResultPanel.hidden = false;
+      document.getElementById("aiDecisionBadge").textContent =
+        screeningDetails.decision;
+      document.getElementById("aiDecisionReason").textContent =
+        screeningDetails.decisionReason || "Not available";
+      document.getElementById("aiExperienceMatch").textContent =
+        screeningDetails.experienceMatch || "Not available";
+      document.getElementById("aiScreeningSummary").textContent =
+        screeningDetails.summary || screeningDetails.feedback || "Not available";
+      document.getElementById("aiMatchedSkills").textContent =
+        (screeningDetails.matchedSkills || []).join(", ") || "None listed";
+      document.getElementById("aiMissingSkills").textContent =
+        (screeningDetails.missingSkills || []).join(", ") || "None listed";
+      document.getElementById("aiMatchedQualifications").textContent =
+        (screeningDetails.matchedQualifications || []).join(", ") || "None listed";
+      document.getElementById("aiMissingQualifications").textContent =
+        (screeningDetails.missingQualifications || []).join(", ") || "None listed";
+      document.getElementById("aiStrengths").textContent =
+        (screeningDetails.strengths || []).join("; ") || "None listed";
+      document.getElementById("aiWeaknesses").textContent =
+        (screeningDetails.weaknesses || []).join("; ") || "None listed";
+      document.getElementById("aiEmailStatus").textContent =
+        screeningDetails.decision === "SELECTED"
+          ? `${screeningDetails.emailStatus || "not sent"}${screeningDetails.emailError ? ` — ${screeningDetails.emailError}` : ""}`
+          : "No email sent";
+
+      const shortlistButton = document.getElementById("shortlistButton");
+      if (screeningDetails.decision === "SELECTED") {
+        shortlistButton.disabled = true;
+        shortlistButton.textContent = "✓ Selected automatically";
+      } else if (screeningDetails.decision === "REJECTED") {
+        shortlistButton.disabled = true;
+        shortlistButton.textContent = "Rejected automatically";
+      } else {
+        shortlistButton.textContent = "⭐ Shortlist after review";
+      }
+    } else {
+      screeningResultPanel.hidden = true;
+    }
+
+    if (screeningDetails.feedback || screeningDetails.matchedSkills?.length || screeningDetails.missingSkills?.length) {
+      const points = [
+        screeningDetails.experienceMatch,
+        screeningDetails.feedback,
+        ...(screeningDetails.recommendations || []),
+      ].filter(Boolean);
+
+      points.forEach((text) => {
+        const point = document.createElement("div");
+        point.className = "score-point";
+        point.textContent = text;
+        document.querySelector(".score-points").appendChild(point);
+      });
+    }
 
     setDetailValue("Application date", formatDate(application.created_at));
     setDetailValue("Expected salary", candidate.expected_salary);
@@ -1049,9 +1128,13 @@
 
     const recommendation = document.querySelector(".recommendation");
     recommendation.querySelector("strong").textContent =
-      "Review the application";
+      screeningDetails.feedback ? "AI screening feedback" : "Review the application";
+    const matchedText = (screeningDetails.matchedSkills || []).join(", ");
+    const missingText = (screeningDetails.missingSkills || []).join(", ");
     recommendation.querySelector("span").textContent =
-      "Use the candidate profile and interview process to assess job-related qualifications. AI output is advisory.";
+      screeningDetails.feedback
+        ? `${screeningDetails.feedback} Matched: ${matchedText || "None listed"}. Missing: ${missingText || "None listed"}`
+        : "Use the candidate profile and interview process to assess job-related qualifications. AI output is advisory.";
 
     const resumePanel = Array.from(document.querySelectorAll(".panel")).find(
       (panel) => panel.querySelector(".panel-title")?.textContent.trim() === "Resume"
@@ -1177,8 +1260,8 @@
     }
   });
 
-  document.getElementById("messageButton").addEventListener("click", () => {
-    window.location.href = "messages.html";
+  document.getElementById("customersupportButton").addEventListener("click", () => {
+    window.location.href = "customer-support.html";
   });
 
   document.getElementById("interviewButton").addEventListener("click", () => {
@@ -1197,19 +1280,25 @@
     return;
   }
 
+  if (!window.confirm("Shortlist this candidate and send the congratulations email?")) {
+    return;
+  }
+
   button.disabled = true;
   button.textContent = "Adding…";
 
   try {
-    await apiRequest(`/shortlists/jobs/${currentApplication.job.id}`, {
+    const data = await apiRequest(`/shortlists/jobs/${currentApplication.job.id}`, {
       method: "POST",
       body: JSON.stringify({
         candidateId: currentApplication.candidate.id,
       }),
     });
 
+    currentApplication.status = "shortlisted";
+    document.getElementById("detailStatus").textContent = "Shortlisted";
     button.textContent = "✓ Shortlisted";
-    showMessage("Candidate added to the shortlist.");
+    showMessage(data.message || "Candidate shortlisted and congratulations email sent.");
   } catch (error) {
     button.textContent = "⭐ Shortlist";
     showMessage(error.message || "Could not add this candidate to the shortlist.");

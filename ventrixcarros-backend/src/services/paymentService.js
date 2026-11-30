@@ -52,20 +52,33 @@ async function createSubscriptionOrder(userId, planId) {
     },
   });
 
-  const transaction = await sequelize.transaction();
+      const transaction = await sequelize.transaction();
 
-  try {
-    const subscription = await Subscription.create(
-      {
-        company_id: company.id,
-        plan_id: plan.id,
-        status: "pending",
-        starts_at: null,
-        ends_at: null,
-        auto_renew: false,
-      },
-      { transaction }
-    );
+    try {
+      let subscription = await Subscription.findOne({
+        where: {
+          company_id: company.id,
+          plan_id: plan.id,
+          status: "active",
+        },
+        order: [["created_at", "DESC"]],
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+
+      if (!subscription) {
+        subscription = await Subscription.create(
+          {
+            company_id: company.id,
+            plan_id: plan.id,
+            status: "pending",
+            starts_at: null,
+            ends_at: null,
+            auto_renew: false,
+          },
+          { transaction }
+        );
+      }
 
     await Payment.create(
       {
@@ -260,8 +273,36 @@ async function verifySubscriptionPayment(userId, details) {
       };
     }
 
-    const startsAt = new Date();
+        const now = new Date();
+
+    // If the current subscription is still active, extend from its expiry date.
+    const startsAt =
+      subscription.status === "active" &&
+      subscription.ends_at &&
+      new Date(subscription.ends_at) > now
+        ? new Date(subscription.ends_at)
+        : now;
+
     const endsAt = addOneMonthClamped(startsAt);
+
+    // Expire any other active subscription if the customer switched plans.
+    const otherActiveSubscriptions = await Subscription.findAll({
+      where: {
+        company_id: subscription.company_id,
+        status: "active",
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    for (const oldSubscription of otherActiveSubscriptions) {
+      if (oldSubscription.id !== subscription.id) {
+        await oldSubscription.update(
+          { status: "expired" },
+          { transaction }
+        );
+      }
+    }
 
     await savedPayment.update(
       {
@@ -272,11 +313,12 @@ async function verifySubscriptionPayment(userId, details) {
       { transaction }
     );
 
-    await subscription.update(
+        await subscription.update(
       {
         status: "active",
-        starts_at: startsAt,
+        starts_at: subscription.starts_at || startsAt,
         ends_at: endsAt,
+        renewal_reminder_sent_for: null,
       },
       { transaction }
     );

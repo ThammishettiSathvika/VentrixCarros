@@ -980,13 +980,13 @@
 </span>
         Interviews
       </a>
-      <a href="messages.html" class="nav-item">
+      <a href="customer-support.html" class="nav-item">
         <span class="nav-icon">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.5 8.5 0 0 1-3-.5L4 20l1.5-4A7.5 7.5 0 1 1 20 11.5z"></path>
   </svg>
 </span>
-        Messages
+        Customer Support
       </a>
       <a href="analytics.html" class="nav-item">
         <span class="nav-icon">
@@ -1374,6 +1374,7 @@
       const candidateId = Number(button.dataset.candidateId);
       const jobId = Number(button.dataset.jobId);
       if (!candidateId || !jobId) return alert("This candidate is not linked to a job application yet.");
+      if (!window.confirm("Shortlist this candidate and send the congratulations email?")) return;
       button.disabled = true;
       try {
         const response = await fetch(`${API_BASE_URL}/shortlists/jobs/${jobId}`, {
@@ -1386,6 +1387,7 @@
         if (!response.ok) throw new Error(data.message || "Could not add this candidate to the shortlist.");
         shortlistKeys.add(`${candidateId}:${jobId}`);
         button.textContent = "✓ Shortlisted";
+        alert(data.message || "Candidate shortlisted and congratulations email sent.");
         renderStats();
       } catch (error) {
         button.disabled = false;

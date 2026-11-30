@@ -6,7 +6,10 @@ async function createJob(req, res, next) {
 
     res.status(201).json({
       success: true,
-      message: "Job created as a draft.",
+      message:
+        job.status === "active"
+          ? "Job posted successfully."
+          : "Job saved as a draft.",
       job,
     });
   } catch (error) {

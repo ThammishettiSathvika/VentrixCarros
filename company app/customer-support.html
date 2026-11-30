@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Support | VentrixCarros</title>
+
+    <!-- Existing website configuration -->
+    <script src="config.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #202938;
+        }
+
+        .page-wrap {
+            width: 100%;
+            min-height: 100vh;
+            padding: 40px 24px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .page-head {
+            margin-bottom: 30px;
+        }
+
+        .page-title-large {
+            font-size: 30px;
+            margin: 0 0 10px;
+        }
+
+        .page-sub {
+            color: #697586;
+            font-size: 15px;
+        }
+
+        .support-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .support-form-card,
+        .support-info-card {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 14px;
+            border: 1px solid #e6eaf0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        .support-card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .support-card-heading h2,
+        .support-info-card h2 {
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .support-card-heading p {
+            color: #697586;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .support-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf2ff;
+            color: #3157c8;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .support-field {
+            margin-bottom: 20px;
+        }
+
+        .support-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .support-field input,
+        .support-field select,
+        .support-field textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d9dee8;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            background: #fff;
+        }
+
+        .support-field input:focus,
+        .support-field select:focus,
+        .support-field textarea:focus {
+            border-color: #3157c8;
+            box-shadow: 0 0 0 3px rgba(49, 87, 200, 0.1);
+        }
+
+        .support-field textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .field-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #7b8493;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #3157c8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2445a8;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .support-submit {
+            width: 100%;
+        }
+
+        .support-message {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .support-message.success {
+            display: block;
+            color: #176b3a;
+            background: #e8f7ee;
+            border: 1px solid #b9e5c8;
+        }
+
+        .support-message.error {
+            display: block;
+            color: #a32626;
+            background: #fff0f0;
+            border: 1px solid #f2c4c4;
+        }
+
+        .support-info-card h2 {
+            margin-bottom: 25px;
+        }
+
+        .support-info-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .support-step {
+            min-width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf2ff;
+            color: #3157c8;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .support-info-item strong {
+            font-size: 14px;
+        }
+
+        .support-info-item p,
+        .support-note p {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #697586;
+            margin: 6px 0 0;
+        }
+
+        .support-note {
+            padding: 16px;
+            border-radius: 9px;
+            background: #f5f7fb;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .page-wrap {
+                padding: 25px 15px;
+            }
+
+            .support-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .support-form-card,
+            .support-info-card {
+                padding: 20px;
+            }
+
+            .page-title-large {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="page-wrap">
+    <div class="container">
+
+        <div class="page-head">
+            <h1 class="page-title-large">Customer Support</h1>
+            <p class="page-sub">
+                Submit your query and our support team will help you.
+            </p>
+        </div>
+
+        <div class="support-layout">
+
+            <!-- Customer support form -->
+            <section class="support-form-card">
+
+                <div class="support-card-heading">
+                    <div>
+                        <h2>Submit a support request</h2>
+                        <p>Tell us how we can help you.</p>
+                    </div>
+                    <span class="support-icon">?</span>
+                </div>
+
+                <form id="supportForm">
+
+    <div class="support-field">
+        <label for="customerName">Customer name *</label>
+        <input
+            type="text"
+            id="customerName"
+            name="customer_name"
+            maxlength="150"
+            placeholder="Enter your full name"
+            required
+        >
+    </div>
+
+    <div class="support-field">
+        <label for="phoneNumber">Phone number *</label>
+        <input
+            type="tel"
+            id="phoneNumber"
+            name="phone_number"
+            maxlength="20"
+            placeholder="Enter your phone number"
+            required
+        >
+    </div>
+
+    <div class="support-field">
+        <label for="customerEmail">Email address *</label>
+        <input
+            type="email"
+            id="customerEmail"
+            name="email"
+            maxlength="255"
+            placeholder="Enter your email address"
+            required
+        >
+    </div>
+
+
+                    <div class="support-field">
+                        <label for="companyName">Company name *</label>
+                        <input
+                            type="text"
+                            id="companyName"
+                            name="company_name"
+                            maxlength="150"
+                            placeholder="Enter your company name"
+                            required
+                        >
+                    </div>
+
+                    <div class="support-field">
+                        <label for="subject">Subject *</label>
+                        <input
+                            type="text"
+                            id="subject"
+                            name="subject"
+                            maxlength="200"
+                            placeholder="Briefly describe your issue"
+                            required
+                        >
+                    </div>
+
+                    <div class="support-field">
+                        <label for="priority">Priority *</label>
+                        <select id="priority" name="priority" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="support-field">
+                        <label for="description">Description *</label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            minlength="10"
+                            maxlength="5000"
+                            rows="6"
+                            placeholder="Explain your issue in detail"
+                            required
+                        ></textarea>
+                        <span class="field-hint">
+                            Enter between 10 and 5000 characters.
+                        </span>
+                    </div>
+
+                    <div
+                        id="supportMessage"
+                        class="support-message"
+                        role="status"
+                        aria-live="polite"
+                    ></div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary support-submit"
+                        id="submitSupportButton"
+                    >
+                        Submit support request
+                    </button>
+
+                </form>
+            </section>
+
+            <!-- Support information -->
+            <aside class="support-info-card">
+
+                <h2>How support works</h2>
+
+                <div class="support-info-item">
+                    <span class="support-step">01</span>
+                    <div>
+                        <strong>Submit your request</strong>
+                        <p>Describe the issue you are experiencing.</p>
+                    </div>
+                </div>
+
+                <div class="support-info-item">
+                    <span class="support-step">02</span>
+                    <div>
+                        <strong>Ticket is created</strong>
+                        <p>Your request is saved in our support system.</p>
+                    </div>
+                </div>
+
+                <div class="support-info-item">
+                    <span class="support-step">03</span>
+                    <div>
+                        <strong>Support team reviews it</strong>
+                        <p>Our team can review and update your ticket status.</p>
+                    </div>
+                </div>
+
+                <div class="support-note">
+                    <strong>Need help?</strong>
+                    <p>
+                        Please provide clear details so our team can
+                        understand your issue.
+                    </p>
+                </div>
+
+            </aside>
+
+        </div>
+    </div>
+</main>
+
+<!-- Customer Support JavaScript -->
+
+<script>
+    const supportForm = document.getElementById("supportForm");
+    const supportMessage = document.getElementById("supportMessage");
+    const submitSupportButton =
+        document.getElementById("submitSupportButton");
+
+    const API_BASE_URL =
+        window.APP_CONFIG?.API_BASE_URL ||
+        "http://localhost:5000/api";
+
+    supportForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        supportMessage.textContent = "";
+        supportMessage.className = "support-message";
+
+
+
+        const queryData = {
+            customer_name: document.getElementById("customerName").value.trim(),
+            phone_number: document.getElementById("phoneNumber").value.trim(),
+            email: document.getElementById("customerEmail").value.trim(),
+            company_name: document.getElementById("companyName").value.trim(),
+            subject: document.getElementById("subject").value.trim(),
+            priority: document.getElementById("priority").value,
+            description: document.getElementById("description").value.trim()
+        };
+
+        submitSupportButton.disabled = true;
+        submitSupportButton.textContent = "Submitting...";
+
+
+try {
+    const response = await fetch(`${API_BASE_URL}/support`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(queryData)
+    });
+
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                const validationMessage = result.errors?.[0]?.message;
+
+                throw new Error(
+                    validationMessage ||
+                    result.message ||
+                    "Unable to submit your support request."
+                );
+            }
+
+            supportMessage.textContent =
+                "Your enquiry has been submitted successfully. Our telecaller team will contact you.";
+
+            supportMessage.classList.add("success");
+
+            supportForm.reset();
+
+        } catch (error) {
+            supportMessage.textContent = error.message;
+            supportMessage.classList.add("error");
+
+        } finally {
+            submitSupportButton.disabled = false;
+            submitSupportButton.textContent =
+                "Submit support request";
+        }
+    });
+</script>
+
+
+</body>
+</html>

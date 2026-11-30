@@ -6,8 +6,47 @@ const User = require("../models/User");
 const Plan = require("../models/Plan");
 const Subscription = require("../models/Subscription");
 const Application = require("../models/Application");
+const { normalizeScreeningCriteria } = require("./screeningCriteria");
 
 
+async function assertCanActivateJob(companyId) {
+  const now = new Date();
+  const subscription = await Subscription.findOne({
+    where: {
+      company_id: companyId,
+      status: "active",
+      starts_at: { [Op.lte]: now },
+      ends_at: { [Op.gt]: now },
+    },
+    include: [{ model: Plan, as: "plan" }],
+  });
+
+  if (!subscription) {
+    const error = new Error(
+      "An active paid subscription is required to activate a job."
+    );
+    error.status = 403;
+    throw error;
+  }
+
+  const jobLimit = subscription.plan.max_active_jobs;
+  if (jobLimit !== -1) {
+    const activeJobCount = await Job.count({
+      where: {
+        company_id: companyId,
+        status: "active",
+      },
+    });
+
+    if (activeJobCount >= jobLimit) {
+      const error = new Error(
+        `Your plan allows up to ${jobLimit} active jobs.`
+      );
+      error.status = 403;
+      throw error;
+    }
+  }
+}
 
 async function createJob(userId, jobData) {
   const user = await User.findByPk(userId);
@@ -24,16 +63,31 @@ async function createJob(userId, jobData) {
     throw error;
   }
 
+  const status = jobData.status || "draft";
+  if (status === "active") {
+    await assertCanActivateJob(user.company_id);
+  }
+
   return Job.create({
     company_id: user.company_id,
     title: jobData.title.trim(),
+    department: jobData.department?.trim() || null,
     description: jobData.description.trim(),
     location: jobData.location?.trim() || null,
     job_type: jobData.job_type || "full_time",
     experience_required: jobData.experience_required?.trim() || null,
     salary_range: jobData.salary_range?.trim() || null,
+    number_of_vacancies: Number(jobData.number_of_vacancies || 1),
     skills: jobData.skills || [],
-    status: "draft",
+    qualification: jobData.qualification?.trim() || null,
+    ...(jobData.screening_criteria !== undefined
+      ? {
+          screening_criteria: normalizeScreeningCriteria(
+            jobData.screening_criteria
+          ),
+        }
+      : {}),
+    status,
   });
 }
 
@@ -96,44 +150,7 @@ async function updateJobStatus(userId, jobId, status) {
   }
 
   if (status === "active" && job.status !== "active") {
-    const now = new Date();
-
-    const subscription = await Subscription.findOne({
-      where: {
-        company_id: user.company_id,
-        status: "active",
-        starts_at: { [Op.lte]: now },
-        ends_at: { [Op.gt]: now },
-      },
-      include: [{ model: Plan, as: "plan" }],
-    });
-
-    if (!subscription) {
-      const error = new Error(
-        "An active paid subscription is required to activate a job."
-      );
-      error.status = 403;
-      throw error;
-    }
-
-    const jobLimit = subscription.plan.max_active_jobs;
-
-    if (jobLimit !== -1) {
-      const activeJobCount = await Job.count({
-        where: {
-          company_id: user.company_id,
-          status: "active",
-        },
-      });
-
-      if (activeJobCount >= jobLimit) {
-        const error = new Error(
-          `Your plan allows up to ${jobLimit} active jobs.`
-        );
-        error.status = 403;
-        throw error;
-      }
-    }
+    await assertCanActivateJob(user.company_id);
   }
 
   await job.update({ status });
@@ -186,6 +203,9 @@ async function updateJob(userId, jobId, jobData) {
   const updates = {};
 
   if (jobData.title !== undefined) updates.title = jobData.title.trim();
+  if (jobData.department !== undefined) {
+    updates.department = jobData.department.trim() || null;
+  }
   if (jobData.description !== undefined) {
     updates.description = jobData.description.trim();
   }
@@ -199,7 +219,18 @@ async function updateJob(userId, jobId, jobData) {
   if (jobData.salary_range !== undefined) {
     updates.salary_range = jobData.salary_range.trim() || null;
   }
+  if (jobData.number_of_vacancies !== undefined) {
+    updates.number_of_vacancies = Number(jobData.number_of_vacancies);
+  }
   if (jobData.skills !== undefined) updates.skills = jobData.skills;
+  if (jobData.qualification !== undefined) {
+    updates.qualification = jobData.qualification.trim() || null;
+  }
+  if (jobData.screening_criteria !== undefined) {
+    updates.screening_criteria = normalizeScreeningCriteria(
+      jobData.screening_criteria
+    );
+  }
 
   await job.update(updates);
   return job;

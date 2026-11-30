@@ -1531,11 +1531,13 @@ object-fit: cover;
       </div>
 
       <div class="chatbot-options">
-        <button onclick="botReply('Find Jobs')">🔎 Find Jobs</button>
-        <button onclick="botReply('My Application')">📄 My Application</button>
-        <button onclick="botReply('AI Recruitment')">🤖 AI Recruitment</button>
-        <button onclick="botReply('Talk to Us')">💬 Talk to Us</button>
-      </div>
+  <button onclick="botReply('Find Jobs')">Find Jobs</button>
+  <button onclick="botReply('My Application')">My Application</button>
+  <button onclick="botReply('AI Recruitment')">AI Recruitment</button>
+  <button onclick="botReply('Talk to Us')">Talk to Us</button>
+  <button onclick="botReply('Raise a Query')">Raise a Query</button>
+  <button onclick="botReply('View My Tickets')">View My Tickets</button>
+</div>
     </div>
 
     <div class="chatbot-input-area">
@@ -1547,7 +1549,11 @@ object-fit: cover;
 </div>
 
 
-  <script>
+  <script src="config.js"></script>
+<script>
+
+const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
+
 const chatbotButton = document.getElementById("chatbotButton");
 const chatbotWindow = document.getElementById("chatbotWindow");
 const chatbotClose = document.getElementById("chatbotClose");
@@ -1579,85 +1585,328 @@ function addBotMessage(text) {
   chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
 }
 
+function escapeChatText(value) {
+  const div = document.createElement("div");
+  div.textContent = String(value ?? "");
+  return div.innerHTML;
+}
+
+function getAuthToken() {
+  return localStorage.getItem("ventrixcarrosToken");
+}
+
+// RAISE A QUERY FORM
+function showQueryForm() {
+  const container = document.createElement("div");
+  container.className = "bot-message";
+
+  container.innerHTML = `
+    <strong>Raise a Customer Support Query</strong>
+
+    <form id="chatSupportForm" style="display:flex;flex-direction:column;gap:9px;margin-top:12px;">
+
+      <input name="customer_name" type="text"
+        placeholder="Full Name" maxlength="150" required
+        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+      <input name="email" type="email"
+        placeholder="Email Address" required
+        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+      <input name="phone_number" type="tel"
+        placeholder="Mobile Number" maxlength="20" required
+        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+      <select name="category" required
+        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
+        <option value="">Select Query Category</option>
+        <option>General Enquiry</option>
+        <option>Technical Issue</option>
+        <option>Account / Login Issue</option>
+        <option>Subscription / Payment</option>
+        <option>Job / Application Related</option>
+        <option>Other</option>
+      </select>
+
+      <input name="subject" type="text"
+        placeholder="Subject" maxlength="200" required
+        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+      <textarea name="description"
+        placeholder="Describe your issue (minimum 10 characters)"
+        minlength="10" maxlength="5000" rows="4" required
+        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;"></textarea>
+
+      <button type="submit"
+        style="padding:11px;background:#2457d6;color:white;border:0;border-radius:7px;cursor:pointer;">
+        Submit Query
+      </button>
+
+      <p class="chat-support-status" style="margin:0;font-size:13px;"></p>
+    </form>
+  `;
+
+  chatbotMessages.appendChild(container);
+  chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+
+  const form = container.querySelector("#chatSupportForm");
+  const status = container.querySelector(".chat-support-status");
+  const button = form.querySelector("button");
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+
+    const payload = {
+      customer_name: data.get("customer_name").trim(),
+      email: data.get("email").trim(),
+      phone_number: data.get("phone_number").trim(),
+      category: data.get("category"),
+      subject: data.get("subject").trim(),
+      description: data.get("description").trim()
+    };
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    status.textContent = "Submitting your query...";
+
+    try {
+      const headers = {
+        "Content-Type": "application/json"
+      };
+
+      const token = getAuthToken();
+
+      if (token) {
+        headers.Authorization = "Bearer " + token;
+      }
+
+      const response = await fetch(`${API_BASE_URL}/support`, {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.ticket_number) {
+        throw new Error(result.message || "Unable to submit your query.");
+      }
+
+      form.remove();
+
+      const success = document.createElement("div");
+      success.className = "bot-message";
+
+      const heading = document.createElement("strong");
+      heading.textContent = "Your query has been submitted successfully.";
+
+      const ticket = document.createElement("p");
+      ticket.textContent = "Ticket ID: " + result.ticket_number;
+
+      const message = document.createElement("p");
+      message.textContent = "Our support team will contact you.";
+
+      success.appendChild(heading);
+      success.appendChild(ticket);
+      success.appendChild(message);
+
+      chatbotMessages.appendChild(success);
+      chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+
+    } catch (error) {
+      status.textContent = error.message || "Something went wrong. Please try again.";
+      status.style.color = "red";
+      button.disabled = false;
+      button.textContent = "Submit Query";
+    }
+  });
+}
+
+// VIEW MY TICKETS
+async function showMyTickets() {
+  const token = getAuthToken();
+
+  if (!token) {
+    addBotMessage(
+      'Please <a href="login.html">log in</a> to view your support tickets.'
+    );
+    return;
+  }
+
+  addBotMessage("Loading your support tickets...");
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/support/my-tickets`, {
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to load your tickets.");
+    }
+
+    if (!result.tickets || result.tickets.length === 0) {
+      addBotMessage("You do not have any support queries linked to your account yet.");
+      return;
+    }
+
+    const box = document.createElement("div");
+    box.className = "bot-message";
+
+    const heading = document.createElement("strong");
+    heading.textContent = "Your Support Tickets";
+    box.appendChild(heading);
+
+    result.tickets.forEach(function (ticket) {
+      const item = document.createElement("div");
+      item.style.cssText =
+        "border:1px solid #ddd;padding:10px;margin-top:10px;border-radius:7px;";
+
+      const id = document.createElement("strong");
+      id.textContent = ticket.ticket_number || "Ticket #" + ticket.id;
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Subject: " + ticket.subject +
+        " | Category: " + ticket.category +
+        " | Status: " + ticket.status +
+        " | Date: " + new Date(ticket.created_at).toLocaleDateString();
+
+      item.appendChild(id);
+      item.appendChild(details);
+
+      if (ticket.call_notes) {
+        const notes = document.createElement("p");
+        notes.textContent = "Support response: " + ticket.call_notes;
+        item.appendChild(notes);
+      }
+
+      box.appendChild(item);
+    });
+
+    chatbotMessages.appendChild(box);
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+
+  } catch (error) {
+    addBotMessage(escapeChatText(error.message));
+  }
+}
+
+// EXISTING CHATBOT RESPONSES
 function getBotResponse(text) {
   const message = text.toLowerCase();
 
   if (message.includes("hello") || message.includes("hi") || message.includes("hey")) {
-    return "👋 Hello! Welcome to VentrixCarros. How can I help you today?";
+    return "Hello! Welcome to VentrixCarros. How can I help you today?";
   }
 
   if (message.includes("job") || message.includes("jobs") || message.includes("vacancy")) {
-    return "🔎 VentrixCarros helps you discover job opportunities that match your skills and experience.";
+    return "VentrixCarros helps you discover job opportunities that match your skills and experience.";
   }
 
   if (message.includes("apply") || message.includes("application")) {
-    return "📄 You can submit your application through the relevant job opportunity and track your progress.";
+    return "You can submit your application through the relevant job opportunity and track your progress.";
   }
 
   if (message.includes("ai") || message.includes("recruitment") || message.includes("screening")) {
-    return "🤖 Ventrix AI supports candidate screening, recruitment workflows and hiring insights.";
+    return "Ventrix AI supports candidate screening, recruitment workflows and hiring insights.";
   }
 
   if (message.includes("interview")) {
-    return "🎤 Interviews can be managed through the VentrixCarros recruitment workflow.";
+    return "Interviews can be managed through the VentrixCarros recruitment workflow.";
   }
 
   if (message.includes("candidate")) {
-    return "👥 Candidate profiles help recruitment teams review skills, experience and application information.";
+    return "Candidate profiles help recruitment teams review skills, experience and application information.";
   }
 
   if (message.includes("dashboard")) {
-    return "📊 The company dashboard gives recruiters an overview of applications, candidates and interviews.";
+    return "The company dashboard gives recruiters an overview of applications, candidates and interviews.";
   }
 
   if (message.includes("price") || message.includes("pricing") || message.includes("cost")) {
-    return "💳 You can view pricing options from the Pricing section of the website.";
+    return "You can view pricing options from the Pricing section of the website.";
   }
 
   if (message.includes("contact") || message.includes("support") || message.includes("help")) {
-    return "💬 I'm here to help! You can also use the contact options on the VentrixCarros website.";
+    return "I'm here to help! Select Talk to Us or Raise a Query to contact our support team.";
   }
 
   if (message.includes("thank") || message.includes("thanks")) {
-    return "😊 You're welcome! I'm always here if you need help.";
+    return "You're welcome! I'm always here if you need help.";
   }
+
   if (
-  message.includes("create account") ||
-  message.includes("create an account") ||
-  message.includes("signup") ||
-  message.includes("sign up") ||
-  message.includes("register") ||
-  message.includes("registration") ||
-  message.includes("new account")
-) {
-  return "👤 To create your VentrixCarros company account, click the <strong>Create company account</strong> button on the homepage. You will be taken to the signup page where you can enter your company details and create your account.";
+    message.includes("create account") ||
+    message.includes("create an account") ||
+    message.includes("signup") ||
+    message.includes("sign up") ||
+    message.includes("register") ||
+    message.includes("registration") ||
+    message.includes("new account")
+  ) {
+    return 'To create your VentrixCarros company account, click the <strong>Create company account</strong> button on the homepage.';
+  }
+
+  if (
+    message.includes("login") ||
+    message.includes("log in") ||
+    message.includes("sign in")
+  ) {
+    return 'To log in, visit our <a href="login.html">Login page</a>.';
+  }
+
+  return "I can help you with jobs, applications, candidates, AI recruitment, interviews and customer support. Select an option below or type your question.";
 }
 
-if (
-  message.includes("login") ||
-  message.includes("log in") ||
-  message.includes("sign in")
-) {
-  return "🔐 If you already have a VentrixCarros account, click <strong>Log in</strong> and enter your account credentials.";
-}
-
-  return "💡 I can help you with jobs, applications, candidates, AI recruitment, interviews, pricing and VentrixCarros information.";
-}
-
+// CHATBOT OPTIONS
 function botReply(option) {
   addUserMessage(option);
+
+  if (option === "Find Jobs") {
+    window.location.href = "jobs.html";
+    return;
+  }
+
+  if (option === "My Application") {
+    window.location.href = "applications.html";
+    return;
+  }
+
+  if (option === "Talk to Us") {
+    addBotMessage(
+      'You can submit your request through our <a href="customer-support.html">Customer Support page</a>, or select Raise a Query here.'
+    );
+    return;
+  }
+
+  if (option === "Raise a Query") {
+    showQueryForm();
+    return;
+  }
+
+  if (option === "View My Tickets") {
+    showMyTickets();
+    return;
+  }
 
   setTimeout(function () {
     addBotMessage(getBotResponse(option));
   }, 500);
 }
 
+// SEND CHAT MESSAGE
 function sendMessage() {
   const text = chatbotInput.value.trim();
 
-  if (text === "") {
-    return;
-  }
+  if (!text) return;
 
   addUserMessage(text);
   chatbotInput.value = "";
@@ -1676,31 +1925,7 @@ chatbotInput.addEventListener("keydown", function (event) {
 });
 </script>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
 
-  const featureCards = document.querySelectorAll(".feature-card");
-  const featurePopup = document.getElementById("featurePopup");
-  const featurePopupClose = document.getElementById("featurePopupClose");
-
-  featureCards.forEach(function (card) {
-    card.addEventListener("click", function () {
-      featurePopup.classList.add("show");
-    });
-  });
-
-  featurePopupClose.addEventListener("click", function () {
-    featurePopup.classList.remove("show");
-  });
-
-  featurePopup.addEventListener("click", function (event) {
-    if (event.target === featurePopup) {
-      featurePopup.classList.remove("show");
-    }
-  });
-
-});
-</script>
 
 </body>
 </html>

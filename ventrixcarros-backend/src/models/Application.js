@@ -49,6 +49,19 @@ const Application = sequelize.define(
       type: DataTypes.DECIMAL(5, 2),
       allowNull: true,
     },
+    screening_details: {
+      type: DataTypes.JSON,
+      allowNull: true,
+    },
+    shortlist_email_sent_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    shortlist_email_status: {
+      type: DataTypes.ENUM("not_sent", "sending", "sent", "failed"),
+      allowNull: false,
+      defaultValue: "not_sent",
+    },
     notes: {
       type: DataTypes.TEXT,
       allowNull: true,

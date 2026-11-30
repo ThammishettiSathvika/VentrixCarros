@@ -45,7 +45,7 @@ router.patch(
       .isInt({ min: 1 })
       .withMessage("Application ID must be a positive number."),
     body("status")
-      .isIn(["submitted", "reviewing", "shortlisted", "rejected", "hired"])
+      .isIn(["submitted", "reviewing", "rejected", "hired"])
       .withMessage("Choose a valid application status."),
     body("notes").optional().isString().withMessage("Notes must be text."),
   ],

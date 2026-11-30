@@ -16,7 +16,9 @@ const paymentRoutes = require("./routes/paymentRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const messageRoutes = require("./routes/messageRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const supportRoutes = require("./routes/supportRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const telecallerRoutes = require("./routes/telecallerRoutes");
 
 const app = express();
 
@@ -58,7 +60,9 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/support", supportRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/telecaller", telecallerRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

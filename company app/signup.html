@@ -232,6 +232,55 @@
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
+    .signup-options {
+      display: grid;
+      gap: 12px;
+      animation: signupOptionsIn 0.3s ease both;
+    }
+
+    .signup-option {
+      width: 100%;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 18px;
+      color: var(--deep-navy);
+      background: var(--white);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .signup-option:hover {
+      border-color: var(--electric-blue);
+      box-shadow: 0 10px 24px rgba(44, 131, 248, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .signup-option svg {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+    }
+
+    .signup-option-note {
+      margin: -5px 0 1px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @keyframes signupOptionsIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .signup-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 28px 80px rgba(5, 10, 48, 0.14);
@@ -703,6 +752,18 @@
 
         <div class="signup-divider">or</div>
 
+        <section class="signup-options" id="signupOptions" aria-label="Google signup option">
+          <button type="button" class="signup-option" id="googleSignupButton">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.62 5.91c4.45-4.1 7.14-10.14 7.14-17.56z"></path>
+              <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"></path>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.83 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+            </svg>
+            Continue with Google
+          </button>
+        </section>
+
         <div class="signup-footer">
           Already have an account?
           <a href="login.html">Log in</a>
@@ -751,6 +812,44 @@
 
   <script>
     const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
+    let googleAuthError = "";
+
+    (function handleGoogleAuthRedirect() {
+      const result = new URLSearchParams(window.location.hash.slice(1));
+      const token = result.get("google_token");
+      if (token) {
+        let user = {};
+        try {
+          user = JSON.parse(result.get("google_user") || "{}");
+        } catch (error) {
+          user = {};
+        }
+
+        localStorage.setItem("ventrixcarrosToken", token);
+        localStorage.setItem("ventrixcarrosUser", JSON.stringify(user));
+        sessionStorage.removeItem("ventrixcarrosOnboardingStep");
+        sessionStorage.removeItem("ventrixcarrosReturnAfterLogin");
+        sessionStorage.removeItem("ventrixcarrosPendingCheckout");
+
+        const allowedDestinations = [
+          "company-profile.html",
+          "dashboard.html",
+          "admin-dashboard.html",
+          "telecaller-support.html",
+        ];
+        const destination = allowedDestinations.includes(result.get("google_next"))
+          ? result.get("google_next")
+          : "dashboard.html";
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        window.location.replace(destination);
+        return;
+      }
+
+      googleAuthError = result.get("google_error") || "";
+      if (googleAuthError) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    })();
 
     function setupTogglePassword(inputId, buttonId) {
       const toggle = document.getElementById(buttonId);
@@ -768,6 +867,8 @@
     setupTogglePassword("confirmPassword", "toggleConfirmPassword");
 
     const signupForm = document.getElementById("signupForm");
+    const signupOptions = document.getElementById("signupOptions");
+    const googleSignupButton = document.getElementById("googleSignupButton");
     const signupFields = document.getElementById("signupFields");
     const otpGroup = document.getElementById("otpGroup");
     const otpInput = document.getElementById("otpCode");
@@ -781,12 +882,31 @@
     let otpStep = false;
     let pendingSignup = null;
 
+    function stopOtpCountdown() {
+      if (otpCountdownInterval !== null) {
+        clearInterval(otpCountdownInterval);
+        otpCountdownInterval = null;
+      }
+    }
+
     function showMessage(message, type = "error") {
       formMessage.textContent = message;
       formMessage.className = `form-message show ${type}`;
     }
+    if (googleAuthError) showMessage(googleAuthError);
+
+    googleSignupButton.addEventListener("click", () => {
+      const companyName = document.getElementById("companyName").value.trim();
+      const query = new URLSearchParams({
+        intent: "signup",
+        companyName,
+      });
+      window.location.href = `${API_BASE_URL}/auth/google?${query.toString()}`;
+    });
+
     function showOtpStep(message) {
   otpStep = true;
+  signupOptions.hidden = true;
   signupFields.hidden = true;
 
   signupFields.querySelectorAll("[required]").forEach((input) => {
@@ -801,34 +921,36 @@
 }
 
     function startOtpCountdown() {
-      clearInterval(otpCountdownInterval);
+      stopOtpCountdown();
 
       const expiresAt = Date.now() + 60 * 1000;
       resendCodeButton.hidden = false;
       resendCodeButton.disabled = true;
 
       const updateCountdown = () => {
-        const remaining = Math.max(0, expiresAt - Date.now());
-        const totalSeconds = Math.ceil(remaining / 1000);
+        const totalSeconds = Math.max(
+          0,
+          Math.ceil((expiresAt - Date.now()) / 1000)
+        );
         const timeText = `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
 
-        otpTimer.textContent = remaining > 0
-          ? `Code expires in ${timeText}`
-          : "The code expired. Request a new one.";
+        otpTimer.textContent = `Code expires in ${timeText}`;
 
-        resendCodeButton.disabled = remaining > 0;
-        resendCodeButton.textContent = remaining > 0
+        resendCodeButton.disabled = totalSeconds > 0;
+        resendCodeButton.textContent = totalSeconds > 0
           ? `Resend code in ${timeText}`
           : "Resend code";
 
-        if (remaining === 0) {
-          clearInterval(otpCountdownInterval);
+        if (totalSeconds === 0) {
+          stopOtpCountdown();
         }
       };
 
       updateCountdown();
-      otpCountdownInterval = setInterval(updateCountdown, 1000);
+      otpCountdownInterval = window.setInterval(updateCountdown, 1000);
     }
+
+    window.addEventListener("pagehide", stopOtpCountdown);
 
     otpInput.addEventListener("input", () => {
       otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
@@ -848,6 +970,9 @@
         );
 
         const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || "Could not resend the code.");
+        }
 
         otpStep = true;
       signupFields.hidden = true;
@@ -882,6 +1007,7 @@ if (savedSignup) {
 
     if (pendingSignup.email) {
       otpStep = true;
+      signupOptions.hidden = true;
       signupFields.hidden = true;
 
       signupFields.querySelectorAll("[required]").forEach((input) => {
@@ -979,6 +1105,7 @@ if (!otpStep && inviteCode && !/^\d{6}$/.test(inviteCode)) {
     );
 
     showOtpStep("We couldn't send the code. Select Resend code to try again.");
+    otpTimer.textContent = "No code sent yet. Resend to start the countdown.";
     showMessage(data.message || "Verification email delivery failed.");
     return;
   }
@@ -1001,9 +1128,10 @@ if (!otpStep && inviteCode && !/^\d{6}$/.test(inviteCode)) {
           sessionStorage.removeItem("ventrixcarrosPendingCheckout");
 
           showOtpStep(data.message || `A verification code was sent to ${email}.`);
-showMessage("Check your email and enter the verification code.", "success");
-otpInput.focus();
-return;
+          showMessage("Check your email and enter the verification code.", "success");
+          startOtpCountdown();
+          otpInput.focus();
+          return;
         }
 
         if (data.token) {

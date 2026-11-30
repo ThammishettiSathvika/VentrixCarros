@@ -317,6 +317,122 @@ async function login({ email, password }) {
   };
 }
 
+async function loginWithGoogle({ email, name, intent, companyName }) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedName = name.trim().slice(0, 100);
+  const normalizedCompanyName = String(companyName || "").trim();
+
+  if (!normalizedEmail || !normalizedName) {
+    const error = new Error("Google did not provide the required account details.");
+    error.status = 401;
+    throw error;
+  }
+
+  let user;
+  let isNewUser = false;
+
+  await sequelize.transaction(async (transaction) => {
+    user = await User.findOne({
+      where: { email: normalizedEmail },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (user) {
+      const pendingSignup = await SignupOtp.findOne({
+        where: { user_id: user.id, verified_at: null },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      isNewUser = Boolean(pendingSignup);
+
+      const now = new Date();
+      await SignupOtp.update(
+        { used_at: now, verified_at: now },
+        {
+          where: { user_id: user.id, verified_at: null },
+          transaction,
+        }
+      );
+      return;
+    }
+
+    if (intent !== "signup") {
+      const error = new Error(
+        "No VentrixCarros account uses this Google email. Create an account first."
+      );
+      error.status = 404;
+      throw error;
+    }
+
+    if (!normalizedCompanyName) {
+      const error = new Error(
+        "Enter your company name in the signup form before continuing with Google."
+      );
+      error.status = 400;
+      throw error;
+    }
+
+    if (normalizedCompanyName.length > 150) {
+      const error = new Error("Company name must be 150 characters or fewer.");
+      error.status = 400;
+      throw error;
+    }
+
+    const existingCompany = await Company.findOne({
+      where: { email: normalizedEmail },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (existingCompany) {
+      const error = new Error(
+        "A company account with this Google email already exists. Contact support."
+      );
+      error.status = 409;
+      throw error;
+    }
+
+    const company = await Company.create(
+      {
+        name: normalizedCompanyName,
+        email: normalizedEmail,
+        status: "pending",
+      },
+      { transaction }
+    );
+    const generatedPassword = crypto.randomBytes(48).toString("hex");
+    user = await User.create(
+      {
+        name: normalizedName,
+        email: normalizedEmail,
+        password_hash: await bcrypt.hash(generatedPassword, 12),
+        role: "recruiter",
+        company_id: company.id,
+      },
+      { transaction }
+    );
+    isNewUser = true;
+  });
+
+  const token = jwt.sign(
+    { sub: user.id, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+  );
+
+  return {
+    token,
+    isNewUser,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      company_id: user.company_id,
+    },
+  };
+}
+
 async function verifyLoginOtp({ email, code }) {
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -440,6 +556,7 @@ module.exports = {
   register,
   resendSignupOtp,
   login,
+  loginWithGoogle,
   verifyLoginOtp,
   getCurrentUser,
 };

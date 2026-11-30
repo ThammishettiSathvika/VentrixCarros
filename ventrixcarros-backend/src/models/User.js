@@ -1,3 +1,4 @@
+
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 
@@ -26,11 +27,17 @@ const User = sequelize.define(
       allowNull: false,
     },
     role: {
-      type: DataTypes.ENUM("candidate", "recruiter", "company_admin", "admin"),
+      type: DataTypes.ENUM(
+        "candidate",
+        "recruiter",
+        "company_admin",
+        "admin",
+        "telecaller"
+      ),
       allowNull: false,
       defaultValue: "candidate",
     },
-        company_id: {
+    company_id: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {

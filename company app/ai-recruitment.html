@@ -850,13 +850,14 @@
 </span>
         Interviews
       </a>
-      <a href="messages.html" class="nav-item">
+      <a href="customer-support.html" class="nav-item">
         <span class="nav-icon">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.5 8.5 0 0 1-3-.5L4 20l1.5-4A7.5 7.5 0 1 1 20 11.5z"></path>
   </svg>
 </span>
-        Messages
+        Customer Support
+
       </a>
       <a href="analytics.html" class="nav-item">
         <span class="nav-icon">
@@ -1046,13 +1047,19 @@
               <div class="feature-icon">🔍</div>
             </div>
             <p class="feature-text">
-              Compare applicants’ listed skills with the required skills for a job and save a match score to each application.
+              Compare each applicant’s resume and profile with job-specific skills, qualifications, and experience requirements.
             </p>
-            <p class="screening-note">AI provides advisory suggestions based on job and applicant information. Review results before making hiring decisions.</p>
+            <p class="screening-note">Each application receives an evidence-based score and a configurable SELECTED, REJECTED, or REVIEW REQUIRED outcome. Incomplete evidence and borderline scores always require recruiter review.</p>
             <label class="screening-label" for="screenJobSelect">Choose one of your active jobs</label>
             <select id="screenJobSelect" class="screening-select">
               <option value="">Loading your jobs…</option>
             </select>
+            <label class="screening-label" for="screenCandidateSelect">Candidate to screen</label>
+            <select id="screenCandidateSelect" class="screening-select">
+              <option value="">Select an applicant, or leave blank for bulk screening</option>
+            </select>
+            <label class="screening-label" for="resumeUpload">Upload resume (PDF, DOC, DOCX, or TXT)</label>
+            <input id="resumeUpload" class="screening-select" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" />
             <div class="feature-actions">
               <button class="btn btn-primary" id="runScreeningButton" type="button">Run screening</button>
               <button class="btn btn-outline" id="viewScoresButton" type="button">View scores</button>
@@ -1128,6 +1135,8 @@
     const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
     const authToken = localStorage.getItem("ventrixcarrosToken");
     const jobSelect = document.getElementById("screenJobSelect");
+    const candidateSelect = document.getElementById("screenCandidateSelect");
+    const resumeUpload = document.getElementById("resumeUpload");
     const screeningStatus = document.getElementById("screeningStatus");
     const screeningResults = document.getElementById("screeningResults");
     const runScreeningButton = document.getElementById("runScreeningButton");
@@ -1175,12 +1184,17 @@
 
       try {
         const headers = { Authorization: "Bearer " + authToken };
-        const [companyResponse, jobsResponse] = await Promise.all([
+        const [companyResponse, jobsResponse, applicationsResponse] = await Promise.all([
           fetch(API_BASE_URL + "/companies/mine", { headers }),
           fetch(API_BASE_URL + "/jobs", { headers }),
+          fetch(API_BASE_URL + "/applications", { headers }),
         ]);
         const companyData = await readApiResponse(companyResponse);
         const jobsData = await readApiResponse(jobsResponse);
+        const applicationsData = await readApiResponse(applicationsResponse);
+        window.screeningApplications = Array.isArray(applicationsData.applications)
+          ? applicationsData.applications
+          : [];
         const companyId = Number(companyData.company && companyData.company.id);
         const companyJobs = (jobsData.jobs || []).filter((job) =>
           Number(job.company_id || (job.company && job.company.id)) === companyId
@@ -1229,8 +1243,27 @@
         matched.textContent = "Matched skills: " + ((result.matchedSkills || []).join(", ") || "None listed");
         const missing = document.createElement("p");
         missing.textContent = "Skills not listed: " + ((result.missingSkills || []).join(", ") || "None");
+        const decision = document.createElement("p");
+        decision.textContent = "AI decision: " + (result.decision || "REVIEW REQUIRED");
+        const reason = document.createElement("p");
+        reason.textContent = result.decisionReason || "Recruiter review is required.";
+        const summary = document.createElement("p");
+        summary.textContent = result.summary || "No screening summary was returned.";
+        const email = document.createElement("p");
+        email.textContent = result.decision === "SELECTED"
+          ? "Shortlist email: " + (result.emailStatus || (result.emailSent ? "sent" : "not sent"))
+          : "Shortlist email: not applicable";
+        const viewProfile = document.createElement("button");
+        viewProfile.type = "button";
+        viewProfile.className = "btn btn-outline";
+        viewProfile.textContent = "Open candidate profile";
+        viewProfile.addEventListener("click", () => {
+          window.location.href =
+            "candidate-detail.html?applicationId=" +
+            encodeURIComponent(result.applicationId);
+        });
 
-        card.append(name, score, matched, missing);
+        card.append(name, score, decision, reason, summary, matched, missing, email, viewProfile);
         screeningResults.appendChild(card);
       });
     }
@@ -1292,6 +1325,28 @@
       }
     }
 
+    function loadScreeningCandidates() {
+      const jobId = Number(jobSelect.value);
+      candidateSelect.replaceChildren();
+      const defaultOption = document.createElement("option");
+      defaultOption.value = "";
+      defaultOption.textContent = "Select an applicant, or leave blank for bulk screening";
+      candidateSelect.appendChild(defaultOption);
+
+      (window.screeningApplications || [])
+        .filter((application) => Number(application.job?.id) === jobId)
+        .forEach((application) => {
+          const option = document.createElement("option");
+          option.value = application.candidate?.id || "";
+          option.textContent =
+            (application.candidate?.name || "Candidate") +
+            " (Application #" + application.id + ")";
+          candidateSelect.appendChild(option);
+        });
+    }
+
+    jobSelect.addEventListener("change", loadScreeningCandidates);
+
     runScreeningButton.addEventListener("click", async () => {
       const jobId = Number(jobSelect.value);
       if (!jobId) {
@@ -1304,10 +1359,49 @@
       screeningResults.hidden = true;
 
       try {
-        const data = await postAiRequest("screen", { jobId });
+        const candidateId = Number(candidateSelect.value);
+        const resume = resumeUpload.files && resumeUpload.files[0];
+
+        if (resume) {
+          if (!candidateId) {
+            throw new Error("Select the applicant whose resume is being screened.");
+          }
+          const formData = new FormData();
+          formData.append("jobId", String(jobId));
+          formData.append("candidateId", String(candidateId));
+          formData.append("resume", resume);
+
+          const response = await fetch(API_BASE_URL + "/ai/screen-resume", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + authToken },
+            body: formData,
+          });
+          const data = await readApiResponse(response);
+          const result = data.result;
+          latestScreeningResults = [result];
+          renderScreeningResults(latestScreeningResults);
+          setScreeningStatus("Resume screening completed. Redirecting to the candidate profile…");
+          window.location.href =
+            "candidate-detail.html?applicationId=" +
+            encodeURIComponent(result.applicationId);
+          return;
+        }
+
+
+        const data = await postAiRequest("screen", {
+          jobId,
+          ...(candidateId ? { candidateId } : {}),
+        });
         latestScreeningResults = data.results || [];
         renderScreeningResults(latestScreeningResults);
-        setScreeningStatus(data.message || "Screening completed. Review the suggestions before making decisions.");
+        if (candidateId && latestScreeningResults[0]?.applicationId) {
+          setScreeningStatus("Screening completed. Redirecting to the candidate profile…");
+          window.location.href =
+            "candidate-detail.html?applicationId=" +
+            encodeURIComponent(latestScreeningResults[0].applicationId);
+          return;
+        }
+        setScreeningStatus(data.message || "Screening completed for all applicants.");
       } catch (error) {
         setScreeningStatus(error.message || "Screening failed. Please try again.");
       } finally {
@@ -1490,4 +1584,3 @@
 
 </body>
 </html>
-

@@ -957,13 +957,13 @@
         Interviews
       </a>
 
-      <a href="messages.html" class="nav-item">
+      <a href="customer-support.html" class="nav-item">
         <span class="nav-icon">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.5 8.5 0 0 1-3-.5L4 20l1.5-4A7.5 7.5 0 1 1 20 11.5z"></path>
 </svg>
 </span>
-        Messages
+        Customer Support
       </a>
 
       <a href="analytics.html" class="nav-item">
@@ -1385,6 +1385,28 @@
         return;
       }
       try {
+        if (status === "shortlisted") {
+          const application = applications.find((item) => Number(item.id) === Number(applicationId));
+          const candidateId = Number(application?.candidate?.id || application?.candidate_id);
+          const jobId = Number(application?.job?.id || application?.job_id);
+          if (!candidateId || !jobId) {
+            throw new Error("This application is missing its candidate or job details.");
+          }
+          if (!window.confirm("Shortlist this candidate and send the congratulations email?")) return;
+
+          const response = await fetch(`${API_BASE_URL}/shortlists/jobs/${jobId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ candidateId }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.status === 401) return logOut();
+          if (!response.ok) throw new Error(data.message || "The candidate was not shortlisted.");
+          alert(data.message || "Candidate shortlisted and congratulations email sent.");
+          await loadApplications();
+          return;
+        }
+
         const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/status`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },

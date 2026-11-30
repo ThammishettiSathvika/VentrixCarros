@@ -72,6 +72,10 @@ router.post(
   rejectInvalidInput,
   authController.register
 );
+
+router.get("/google", authController.beginGoogleAuth);
+router.get("/google/callback", authController.completeGoogleAuth);
+
 router.post(
   "/register/resend-otp",
   otpLimiter,

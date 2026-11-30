@@ -38,10 +38,9 @@ const Subscription = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
-    auto_renew: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false,
+        renewal_reminder_sent_for: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
     },
   },
   {

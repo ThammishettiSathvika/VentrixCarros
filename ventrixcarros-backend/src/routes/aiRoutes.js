@@ -3,6 +3,26 @@ const { body, validationResult } = require("express-validator");
 const authenticateToken = require("../middleware/auth");
 const allowRoles = require("../middleware/roles");
 const aiController = require("../controllers/aiController");
+const multer = require("multer");
+
+const resumeUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, callback) => {
+    const allowedMimeTypes = [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/msword",
+      "text/plain",
+    ];
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+      const error = new Error("Resume must be PDF, DOC, DOCX, or TXT.");
+      error.status = 400;
+      return callback(error);
+    }
+    callback(null, true);
+  },
+});
 
 const router = express.Router();
 
@@ -32,9 +52,29 @@ router.post(
     body("jobId")
       .isInt({ min: 1 })
       .withMessage("Job ID must be a positive number."),
+    body("candidateId")
+      .optional()
+      .isInt({ min: 1 })
+      .withMessage("Candidate ID must be a positive number."),
   ],
   rejectInvalidInput,
   aiController.screenCandidates
+);
+
+router.post(
+  "/screen-resume",
+  ...recruiterOnly,
+  resumeUpload.single("resume"),
+  [
+    body("jobId")
+      .isInt({ min: 1 })
+      .withMessage("Job ID must be a positive number."),
+    body("candidateId")
+      .isInt({ min: 1 })
+      .withMessage("Candidate ID must be a positive number."),
+  ],
+  rejectInvalidInput,
+  aiController.screenCandidateResume
 );
 
 router.post(

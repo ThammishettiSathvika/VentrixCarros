@@ -7,3 +7,6 @@ node_modules/
 **/Internship Code Next Steps.html
 **/Internship Code Next Steps_files/
 **/Internship Code Next Steps.html.backup
+
+*.backup
+*.navbackup

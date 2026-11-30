@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f9ff" />
+  <title>New Job Posting — VentrixCarros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --navy: #050a30;
+      --blue: #2c83f8;
+      --royal: #274cdc;
+      --muted: #5b6b85;
+      --line: #e0e4f5;
+      --bg: #f7f9ff;
+      --white: #fff;
+      --green: #047857;
+      --red: #b42318;
+      --shadow: 0 18px 56px rgba(5, 10, 48, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--navy);
+      background:
+        radial-gradient(900px 520px at 50% -230px, rgba(44, 131, 248, 0.13), transparent 70%),
+        var(--bg);
+      font: 15px/1.6 "Inter", sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px max(24px, calc((100% - 1120px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .brand {
+      color: var(--navy);
+      font-family: "Sora", sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--royal);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    main {
+      width: min(100% - 36px, 980px);
+      margin: 42px auto 72px;
+    }
+
+    .page-heading { margin-bottom: 24px; }
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--royal);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Sora", sans-serif;
+      font-size: clamp(29px, 4vw, 38px);
+      letter-spacing: -1.2px;
+      line-height: 1.2;
+    }
+
+    .subtitle { margin: 9px 0 0; color: var(--muted); }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .card-heading {
+      padding: 23px 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-heading h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card-heading p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    form { padding: 27px 28px 0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 21px 20px;
+    }
+
+    .field { min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .required { color: var(--red); }
+
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      outline: none;
+      color: var(--navy);
+      background: var(--white);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(44, 131, 248, 0.13);
+    }
+
+    textarea { min-height: 135px; resize: vertical; }
+    #description { min-height: 210px; }
+
+    .hint {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .notice {
+      display: none;
+      margin: 20px 28px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .notice.visible { display: block; }
+    .notice.success { color: var(--green); background: #e9f8f0; }
+    .notice.error { color: var(--red); background: #fff0ef; }
+
+    .form-actions {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 11px;
+      margin: 28px -28px 0;
+      padding: 16px 28px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .btn:disabled { cursor: wait; opacity: 0.65; }
+    .btn-secondary { border-color: #cbd5e1; color: var(--navy); background: white; }
+    .btn-primary { color: white; background: var(--royal); }
+    .btn-primary:hover:not(:disabled) { background: #1d3cb7; }
+
+    @media (max-width: 640px) {
+      .topbar { min-height: 64px; padding: 12px 18px; }
+      .brand { font-size: 15px; }
+      .back-link { font-size: 13px; }
+      main { width: min(100% - 24px, 980px); margin-top: 28px; }
+      .card-heading { padding: 19px 18px; }
+      form { padding: 21px 18px 0; }
+      .form-grid { grid-template-columns: 1fr; gap: 17px; }
+      .field-wide { grid-column: auto; }
+      .form-actions { margin: 24px -18px 0; padding: 13px 18px; }
+      .btn { flex: 1; padding-inline: 10px; }
+      .notice { margin-inline: 18px; }
+    }
+
+    @media (max-width: 380px) {
+      .topbar { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .form-actions { flex-direction: column-reverse; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="dashboard.html">VentrixCarros</a>
+    <a class="back-link" href="jobs.html" aria-label="Back to Jobs">← Back to Jobs</a>
+  </header>
+
+  <main>
+    <div class="page-heading">
+      <p class="eyebrow">Recruiting workspace</p>
+      <h1>Create a job posting</h1>
+      <p class="subtitle">Enter the role details below. You can save a draft or publish it when it’s ready.</p>
+    </div>
+
+    <section class="card" aria-labelledby="jobDetailsHeading">
+      <div class="card-heading">
+        <h2 id="jobDetailsHeading">Job details</h2>
+        <p>Fields marked <span class="required">*</span> are required.</p>
+      </div>
+      <p class="notice" id="formNotice" role="status" aria-live="polite"></p>
+
+      <form id="jobPostingForm">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="title">Job title <span class="required">*</span></label>
+            <input id="title" name="title" type="text" maxlength="150" required autocomplete="off" placeholder="e.g. Senior Product Designer" />
+          </div>
+
+          <div class="field">
+            <label for="department">Department <span class="required">*</span></label>
+            <input id="department" name="department" type="text" maxlength="100" required placeholder="e.g. Product & Design" />
+          </div>
+
+          <div class="field">
+            <label for="location">Location <span class="required">*</span></label>
+            <input id="location" name="location" type="text" maxlength="150" required placeholder="e.g. Bengaluru, India" />
+          </div>
+
+          <div class="field">
+            <label for="jobType">Employment type <span class="required">*</span></label>
+            <select id="jobType" name="job_type" required>
+              <option value="full_time">Full-time</option>
+              <option value="part_time">Part-time</option>
+              <option value="contract">Contract</option>
+              <option value="internship">Internship</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="experience">Experience <span class="required">*</span></label>
+            <input id="experience" name="experience_required" type="text" maxlength="100" required placeholder="e.g. 3–5 years" />
+          </div>
+
+          <div class="field">
+            <label for="salary">Salary range</label>
+            <input id="salary" name="salary_range" type="text" maxlength="100" placeholder="e.g. ₹12–18 LPA" />
+          </div>
+
+          <div class="field">
+            <label for="vacancies">Number of vacancies <span class="required">*</span></label>
+            <input id="vacancies" name="number_of_vacancies" type="number" min="1" step="1" value="1" required />
+          </div>
+
+          <div class="field field-wide">
+            <label for="skills">Required skills <span class="required">*</span></label>
+            <textarea id="skills" name="skills" required placeholder="Enter one skill per line, or separate skills with commas"></textarea>
+            <p class="hint">Each skill is stored separately so it can be searched and displayed.</p>
+          </div>
+
+          <div class="field field-wide">
+            <label for="qualification">Qualification <span class="required">*</span></label>
+            <textarea id="qualification" name="qualification" maxlength="5000" required placeholder="Describe the education, certifications, or equivalent experience required."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="selectThreshold">AI selection threshold</label>
+            <input id="selectThreshold" name="select_threshold" type="number" min="0" max="100" step="1" placeholder="Use system default" />
+          </div>
+
+          <div class="field">
+            <label for="rejectThreshold">AI rejection threshold</label>
+            <input id="rejectThreshold" name="reject_threshold" type="number" min="0" max="100" step="1" placeholder="Use system default" />
+          </div>
+
+          <div class="field field-wide">
+            <label for="mandatorySkills">Mandatory skills (optional)</label>
+            <textarea id="mandatorySkills" name="mandatory_skills" placeholder="Enter only non-negotiable skills, one per line"></textarea>
+          </div>
+
+          <div class="field field-wide">
+            <label for="mandatoryQualifications">Mandatory qualifications (optional)</label>
+            <textarea id="mandatoryQualifications" name="mandatory_qualifications" placeholder="Enter only non-negotiable qualifications or certifications, one per line"></textarea>
+            <p class="hint">A missing mandatory item can reject only when the AI finds complete evidence. Incomplete evidence is sent for recruiter review.</p>
+          </div>
+
+          <div class="field field-wide">
+            <label for="description">Job description <span class="required">*</span></label>
+            <textarea id="description" name="description" minlength="10" maxlength="10000" required placeholder="Describe the role, responsibilities, and what success looks like."></textarea>
+            <p class="hint">10–10,000 characters.</p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" type="submit" name="status" value="draft">Save as Draft</button>
+          <button class="btn btn-primary" type="submit" name="status" value="active">Post Job</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
+    const token = localStorage.getItem("ventrixcarrosToken");
+    const form = document.getElementById("jobPostingForm");
+    const notice = document.getElementById("formNotice");
+    const actionButtons = Array.from(form.querySelectorAll('button[type="submit"]'));
+
+    function showNotice(message, type, jobId) {
+      notice.textContent = message;
+      notice.className = "notice visible " + type;
+
+      if (jobId) {
+        const link = document.createElement("a");
+        link.href = "jobs.html";
+        link.textContent = " View jobs";
+        link.style.marginLeft = "8px";
+        link.style.fontWeight = "700";
+        notice.appendChild(link);
+      }
+    }
+
+    function setSubmitting(isSubmitting, activeButton) {
+      actionButtons.forEach((button) => {
+        button.disabled = isSubmitting;
+      });
+      if (activeButton) {
+        activeButton.textContent = isSubmitting
+          ? "Saving…"
+          : activeButton.value === "active"
+            ? "Post Job"
+            : "Save as Draft";
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      if (!form.reportValidity()) return;
+
+      const activeButton = event.submitter;
+      const formData = new FormData(form);
+      const skills = String(formData.get("skills"))
+        .split(/[,\n]/)
+        .map((skill) => skill.trim())
+        .filter(Boolean);
+      const mandatorySkills = String(formData.get("mandatory_skills"))
+        .split(/[,\n]/)
+        .map((skill) => skill.trim())
+        .filter(Boolean);
+      const mandatoryQualifications = String(formData.get("mandatory_qualifications"))
+        .split(/[,\n]/)
+        .map((qualification) => qualification.trim())
+        .filter(Boolean);
+      const selectThreshold = String(formData.get("select_threshold")).trim();
+      const rejectThreshold = String(formData.get("reject_threshold")).trim();
+
+      if (!skills.length) {
+        showNotice("Enter at least one required skill.", "error");
+        return;
+      }
+
+      const payload = {
+        title: String(formData.get("title")).trim(),
+        department: String(formData.get("department")).trim(),
+        location: String(formData.get("location")).trim(),
+        job_type: String(formData.get("job_type")),
+        experience_required: String(formData.get("experience_required")).trim(),
+        salary_range: String(formData.get("salary_range")).trim(),
+        number_of_vacancies: Number(formData.get("number_of_vacancies")),
+        skills,
+        qualification: String(formData.get("qualification")).trim(),
+        description: String(formData.get("description")).trim(),
+        status: activeButton && activeButton.value === "active" ? "active" : "draft",
+      };
+      if (selectThreshold || rejectThreshold || mandatorySkills.length || mandatoryQualifications.length) {
+        payload.screening_criteria = {
+          ...(selectThreshold ? { selectThreshold: Number(selectThreshold) } : {}),
+          ...(rejectThreshold ? { rejectThreshold: Number(rejectThreshold) } : {}),
+          mandatorySkills,
+          mandatoryQualifications,
+        };
+      }
+
+      setSubmitting(true, activeButton);
+      notice.className = "notice";
+
+      try {
+        const response = await fetch(API_BASE_URL + "/jobs", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+          localStorage.removeItem("ventrixcarrosToken");
+          localStorage.removeItem("ventrixcarrosUser");
+          window.location.href = "login.html";
+          return;
+        }
+        if (!response.ok) {
+          throw new Error(data.message || "Could not save this job posting.");
+        }
+
+        const postedStatus = data.job && data.job.status === "active";
+        showNotice(
+          postedStatus
+            ? `Job #${data.job.id} was posted successfully.`
+            : `Job #${data.job.id} was saved as a draft.`,
+          "success",
+          data.job && data.job.id
+        );
+        form.reset();
+        document.getElementById("vacancies").value = "1";
+      } catch (error) {
+        showNotice(error.message || "Could not save this job posting. Please try again.", "error");
+      } finally {
+        setSubmitting(false, activeButton);
+      }
+    });
+  </script>
+</body>
+</html>

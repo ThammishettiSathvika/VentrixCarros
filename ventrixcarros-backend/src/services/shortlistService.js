@@ -3,8 +3,13 @@ const Job = require("../models/Job");
 const Shortlist = require("../models/Shortlist");
 const User = require("../models/User");
 const Application = require("../models/Application");
+const Company = require("../models/Company");
+const { sendCandidateShortlistedEmail } = require("./emailService");
+const { Op } = require("sequelize");
 
-async function addToShortlist(userId, jobId, candidateId) {
+const shortlistInFlight = new Map();
+
+async function performAddToShortlist(userId, jobId, candidateId) {
   const user = await User.findByPk(userId);
 
   if (!user || user.role !== "recruiter" || !user.company_id) {
@@ -44,26 +49,132 @@ if (!application) {
   throw error;
 }
 
-  const existing = await Shortlist.findOne({
+  const [existing] = await Shortlist.findOrCreate({
     where: {
       candidate_id: candidate.id,
       job_id: job.id,
       company_id: user.company_id,
     },
+    defaults: {
+      candidate_id: candidate.id,
+      job_id: job.id,
+      company_id: user.company_id,
+      added_by: user.id,
+    },
   });
 
-  if (existing) {
-    const error = new Error("This candidate is already shortlisted for this job.");
-    error.status = 409;
+  await application.update({ status: "shortlisted" });
+
+  if (
+    application.shortlist_email_sent_at ||
+    application.shortlist_email_status === "sent"
+  ) {
+    return {
+      entry: existing || await Shortlist.findOne({
+        where: {
+          candidate_id: candidate.id,
+          job_id: job.id,
+          company_id: user.company_id,
+        },
+      }),
+      emailSent: false,
+      alreadyNotified: true,
+      emailStatus: "sent",
+    };
+  }
+
+  if (application.shortlist_email_status !== "not_sent") {
+    return {
+      entry: existing,
+      emailSent: false,
+      alreadyNotified: false,
+      emailStatus: application.shortlist_email_status || "sending",
+    };
+  }
+
+  const [claimed] = await Application.update(
+    { shortlist_email_status: "sending" },
+    {
+      where: {
+        id: application.id,
+        shortlist_email_status: "not_sent",
+        shortlist_email_sent_at: { [Op.is]: null },
+      },
+    }
+  );
+
+  if (!claimed) {
+    const refreshedApplication = await Application.findByPk(application.id);
+    const emailStatus = refreshedApplication?.shortlist_email_status || "sending";
+    return {
+      entry: existing,
+      emailSent: false,
+      alreadyNotified: emailStatus === "sent",
+      emailStatus,
+    };
+  }
+
+  const company = await Company.findByPk(user.company_id);
+
+  if (!company) {
+    await application.update({ shortlist_email_status: "failed" });
+    const error = new Error("Company was not found.");
+    error.status = 404;
     throw error;
   }
 
-  return Shortlist.create({
-    candidate_id: candidate.id,
-    job_id: job.id,
-    company_id: user.company_id,
-    added_by: user.id,
+  try {
+    await sendCandidateShortlistedEmail({
+      candidateName: candidate.name,
+      candidateEmail: candidate.email,
+      companyName: company.name,
+      jobTitle: job.title,
+    });
+  } catch (error) {
+    await application.update({ shortlist_email_status: "failed" });
+    const emailError = new Error(
+      "The candidate was shortlisted, but the congratulations email could not be delivered."
+    );
+    emailError.status = 502;
+    emailError.shortlisted = true;
+    emailError.emailSent = false;
+    emailError.emailStatus = "failed";
+    throw emailError;
+  }
+
+  await application.update({
+    shortlist_email_sent_at: new Date(),
+    shortlist_email_status: "sent",
   });
+
+  return {
+    entry: existing || await Shortlist.findOne({
+      where: {
+        candidate_id: candidate.id,
+        job_id: job.id,
+        company_id: user.company_id,
+      },
+    }),
+    emailSent: true,
+    alreadyNotified: false,
+    emailStatus: "sent",
+  };
+}
+
+async function addToShortlist(userId, jobId, candidateId) {
+  const key = `${userId}:${jobId}:${candidateId}`;
+  if (shortlistInFlight.has(key)) {
+    return shortlistInFlight.get(key);
+  }
+
+  const operation = performAddToShortlist(userId, jobId, candidateId);
+  shortlistInFlight.set(key, operation);
+
+  try {
+    return await operation;
+  } finally {
+    shortlistInFlight.delete(key);
+  }
 }
 
 async function listShortlist(userId) {

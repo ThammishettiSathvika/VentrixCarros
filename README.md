@@ -34,6 +34,8 @@ VentrixCarros is a company recruitment platform. The frontend is plain HTML, CSS
 
 5. Open the `company app` folder in VS Code and use Live Server to open `index.html`. The shared frontend API setting is in `company app/config.js`; its local value points to `http://localhost:5000/api`.
 
+For an existing database, apply `ventrixcarros-backend/migrations/20261129_add_automated_screening.sql` after the shortlist-fields migration before deploying this version. Set `AI_SCREENING_SELECT_THRESHOLD` and `AI_SCREENING_REJECT_THRESHOLD` in the backend environment for defaults; a job can override these and list mandatory skills or qualifications when it is created. Screening requires valid OpenAI credentials. Shortlist notifications require `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; rejected and review-required candidates are not emailed.
+
 ## Run the automated tests
 
 From `ventrixcarros-backend`, run:

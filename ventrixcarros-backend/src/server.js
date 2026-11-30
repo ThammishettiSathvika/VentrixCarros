@@ -1,4 +1,8 @@
 require("dotenv").config();
+const cron = require("node-cron");
+const {
+  sendUpcomingRenewalReminders,
+} = require("./services/subscriptionReminderService");
 
 const app = require("./app");
 const sequelize = require("./config/database");
@@ -17,6 +21,7 @@ const Invoice = require("./models/Invoice");
 const LoginOtp = require("./models/LoginOtp");
 const Message = require("./models/Message"); 
 const SupportTicket = require("./models/SupportTicket");
+const SupportQuery = require("./models/SupportQuery");
 const CompanyInvitation = require("./models/CompanyInvitation");
 const ActivityLog = require("./models/ActivityLog");
 const PlatformSetting = require("./models/PlatformSetting");
@@ -288,14 +293,33 @@ const port = Number(process.env.PORT || 5000);
 async function start() {
   try {
     await sequelize.authenticate();
-    await sequelize.sync();
-    console.log("MySQL connection established.");
+await sequelize.sync();
+console.log("MySQL connection established.");
 
-    app.listen(port, () => {
-      console.log(`API listening at http://localhost:${port}`);
-    });
+// Send subscription expiry reminders every day at 9:00 AM IST.
+cron.schedule(
+  "0 9 * * *",
+  async () => {
+    console.log("Starting daily subscription reminder check...");
+
+    try {
+      await sendUpcomingRenewalReminders();
+    } catch (error) {
+      console.error("Subscription reminder scheduler error:", error);
+    }
+  },
+  {
+    timezone: "Asia/Kolkata",
+  }
+);
+
+console.log("Subscription reminder scheduler started.");
+
+app.listen(port, () => {
+  console.log(`API listening at http://localhost:${port}`);
+});
   } catch (error) {
-    console.error("Unable to start the API:", error.message);
+    console.error("Unable to start the API:", error);
     process.exit(1);
   }
 }

@@ -1060,8 +1060,16 @@
                   <div class="plan-desc" id="currentPlanDetails">Loading subscription details...</div>
                 </div>
                 <div class="actions-right">
-                  <a class="btn btn-outline" href="#availablePlans">Choose a plan</a>
-                </div>
+  <button
+    class="btn btn-outline"
+    id="renewSubscriptionButton"
+    type="button"
+    style="display: none;"
+  >
+    Renew Now
+  </button>
+  <a class="btn btn-outline" href="#availablePlans">Choose a plan</a>
+</div>
               </div>
 
               <div class="usage-row">
@@ -1196,6 +1204,7 @@
 
     function renderCurrentSubscription(subscription) {
       currentSubscription = subscription || null;
+            const renewButton = document.getElementById("renewSubscriptionButton");
       const badge = document.getElementById("subscriptionStatus");
       const name = document.getElementById("currentPlanName");
       const details = document.getElementById("currentPlanDetails");
@@ -1208,9 +1217,12 @@
         document.getElementById("activeJobsUsage").textContent = "0";
         document.getElementById("jobLimitUsage").textContent = "Subscribe to activate jobs";
         document.getElementById("teamLimitUsage").textContent = "—";
+                renewButton.style.display = "none";
         return;
       }
       const plan = subscription.plan;
+            renewButton.style.display = "inline-block";
+      renewButton.onclick = () => subscribeToPlan(plan.id, renewButton);
       const cycle = plan.billing_cycle === "yearly" ? "year" : "month";
       badge.textContent = subscription.status || "Active";
       name.textContent = `${plan.name} — ${formatMoney(plan.price, plan.currency)}/${cycle}`;
@@ -1500,8 +1512,12 @@ function downloadInvoice(paymentId) {
   );
 }
 
-  async function subscribeToPlan(planId) {
-  const button = document.querySelector(`[data-plan-id="${Number(planId)}"]`);
+  async function subscribeToPlan(planId, triggerButton = null) {
+  const button =
+    triggerButton ||
+    document.querySelector(`[data-plan-id="${Number(planId)}"]`);
+
+  const originalButtonText = button ? button.textContent : "Subscribe";
 
   if (!window.Razorpay) {
     showPageMessage(
@@ -1574,7 +1590,7 @@ function downloadInvoice(paymentId) {
         } finally {
           if (button) {
             button.disabled = false;
-            button.textContent = "Subscribe";
+            button.textContent = originalButtonText;
           }
         }
       },
@@ -1585,7 +1601,7 @@ function downloadInvoice(paymentId) {
         ondismiss: function () {
           if (button) {
             button.disabled = false;
-            button.textContent = "Subscribe";
+            button.textContent = originalButtonText;
           }
         },
       },
@@ -1601,7 +1617,7 @@ function downloadInvoice(paymentId) {
 
       if (button) {
         button.disabled = false;
-        button.textContent = "Subscribe";
+        button.textContent = originalButtonText;
       }
     });
 
@@ -1613,7 +1629,7 @@ function downloadInvoice(paymentId) {
 
     if (button) {
       button.disabled = false;
-      button.textContent = "Subscribe";
+      button.textContent = originalButtonText;
     }
   }
 }
