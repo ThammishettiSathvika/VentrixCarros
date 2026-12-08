@@ -5,6 +5,7 @@ const Candidate = require("../models/Candidate");
 const Company = require("../models/Company");
 const Job = require("../models/Job");
 const Shortlist = require("../models/Shortlist");
+const { sendRecruiterComposedEmail } = require("./emailService");
 
 async function scheduleInterview(userId, applicationId, interviewData) {
   const user = await User.findByPk(userId);
@@ -52,6 +53,67 @@ if (!shortlistEntry) {
     meeting_link: interviewData.meeting_link?.trim() || null,
   });
 }
+
+async function sendRecruiterEmail(userId, emailData) {
+  const user = await User.findByPk(userId);
+
+  if (!user || user.role !== "recruiter" || !user.company_id) {
+    const error = new Error("Recruiter account must be linked to a company.");
+    error.status = 403;
+    throw error;
+  }
+
+  const email = typeof emailData.email === "string" ? emailData.email.trim() : "";
+  const subject = typeof emailData.subject === "string" ? emailData.subject.trim() : "";
+  const body = typeof emailData.body === "string" ? emailData.body.trim() : "";
+  if (!email || !subject || !body) {
+    const error = new Error("Recipient, subject, and email body are required.");
+    error.status = 400;
+    throw error;
+  }
+
+  if (emailData.applicationId !== undefined && emailData.applicationId !== null) {
+    const application = await Application.findOne({
+      where: {
+        id: Number(emailData.applicationId),
+        company_id: user.company_id,
+      },
+      include: [
+        {
+          model: Candidate,
+          as: "candidate",
+          attributes: ["id", "email"],
+          required: true,
+        },
+      ],
+    });
+
+    if (!application) {
+      const error = new Error("Application was not found for your company.");
+      error.status = 404;
+      throw error;
+    }
+
+    if (email.toLowerCase() !== application.candidate.email.toLowerCase()) {
+      const error = new Error(
+        "When a candidate is selected, use their registered email address."
+      );
+      error.status = 400;
+      throw error;
+    }
+  }
+
+  try {
+    await sendRecruiterComposedEmail({ email, subject, body });
+  } catch (error) {
+    const deliveryError = new Error(
+      "Email delivery failed. Check the email service configuration and recipient, then try again."
+    );
+    deliveryError.status = 502;
+    throw deliveryError;
+  }
+}
+
 async function listMyInterviews(userId) {
   const candidate = await Candidate.findOne({
     where: { user_id: userId },
@@ -123,6 +185,7 @@ async function listCompanyInterviews(userId) {
 }
 module.exports = {
   scheduleInterview,
+  sendRecruiterEmail,
   listMyInterviews,
   listCompanyInterviews,
 };

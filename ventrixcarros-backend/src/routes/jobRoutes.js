@@ -2,9 +2,11 @@ const express = require("express");
 const { body, param, validationResult } = require("express-validator");
 const authenticateToken = require("../middleware/auth");
 const allowRoles = require("../middleware/roles");
+const requireActiveSubscription = require("../middleware/requireActiveSubscription");
 const jobController = require("../controllers/jobController");
 
 const router = express.Router();
+
 
 function rejectInvalidInput(req, res, next) {
   const errors = validationResult(req);
@@ -33,6 +35,7 @@ router.get(
   "/mine",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   jobController.listCompanyJobs
 );
 router.get("/", jobController.listActiveJobs);
@@ -42,6 +45,7 @@ router.post(
   "/",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   [
     body("title").trim().notEmpty().withMessage("Job title is required."),
     body("department")
@@ -120,6 +124,7 @@ router.patch(
   "/:jobId/status",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   [
     param("jobId")
       .isInt({ min: 1 })
@@ -135,6 +140,7 @@ router.patch(
   "/:jobId",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   [
     param("jobId")
       .isInt({ min: 1 })

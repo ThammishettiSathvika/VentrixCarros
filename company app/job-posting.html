@@ -11,7 +11,13 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
   <style>
     :root {
       --navy: #050a30;
@@ -342,6 +348,7 @@
     const form = document.getElementById("jobPostingForm");
     const notice = document.getElementById("formNotice");
     const actionButtons = Array.from(form.querySelectorAll('button[type="submit"]'));
+    const generatedJobDraftKey = "ventrixcarros.generatedJobDraft";
 
     function showNotice(message, type, jobId) {
       notice.textContent = message;
@@ -369,6 +376,70 @@
             : "Save as Draft";
       }
     }
+
+    function restoreGeneratedJobDraft() {
+      let serializedDraft;
+      try {
+        serializedDraft = sessionStorage.getItem(generatedJobDraftKey);
+      } catch (error) {
+        console.error("Could not read the generated job draft:", error);
+        showNotice("Could not load generated job details from this browser session.", "error");
+        return;
+      }
+
+      if (!serializedDraft) return;
+
+      let draft;
+      try {
+        draft = JSON.parse(serializedDraft);
+      } catch (error) {
+        console.error("Generated job draft is not valid JSON:", error);
+        showNotice("The transferred job details could not be read. Return to the AI generator and try again.", "error");
+        return;
+      }
+
+      if (!draft || typeof draft !== "object" || typeof draft.title !== "string") {
+        showNotice("The transferred job details are incomplete. Return to the AI generator and try again.", "error");
+        return;
+      }
+
+      const sections = draft.sections && typeof draft.sections === "object"
+        ? draft.sections
+        : {};
+      const technicalSkills = String(sections.requiredTechnicalSkills || "");
+      const skillsForPosting = technicalSkills
+        .split(/[,\n]/)
+        .map((skill) => skill.trim().replace(/^[-*•]\s*/, ""))
+        .filter(Boolean)
+        .join("\n");
+      const generatedExperience = String(sections.experienceRequirements || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim().replace(/^[-*•]\s*/, ""))
+        .find(Boolean) || "";
+      const experienceLevel = String(draft.experienceLevel || "").trim();
+
+      document.getElementById("title").value = draft.title;
+      document.getElementById("department").value = String(draft.department || "");
+      document.getElementById("location").value = String(draft.location || "");
+      document.getElementById("jobType").value =
+        ["full_time", "part_time", "contract", "internship"].includes(draft.employmentType)
+          ? draft.employmentType
+          : "full_time";
+      document.getElementById("experience").value =
+        experienceLevel || (generatedExperience.length <= 100 ? generatedExperience : "");
+      document.getElementById("skills").value = skillsForPosting;
+      document.getElementById("qualification").value =
+        String(sections.educationalQualifications || "");
+      document.getElementById("description").value =
+        typeof draft.description === "string" ? draft.description : "";
+
+      showNotice(
+        "AI job details loaded. Review the generated content and complete any required posting fields.",
+        "success"
+      );
+    }
+
+    restoreGeneratedJobDraft();
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -456,6 +527,11 @@
           "success",
           data.job && data.job.id
         );
+        try {
+          sessionStorage.removeItem(generatedJobDraftKey);
+        } catch (error) {
+          console.error("Could not clear the generated job draft:", error);
+        }
         form.reset();
         document.getElementById("vacancies").value = "1";
       } catch (error) {

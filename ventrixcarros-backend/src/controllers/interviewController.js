@@ -17,6 +17,16 @@ async function scheduleInterview(req, res, next) {
     next(error);
   }
 }
+
+async function sendRecruiterEmail(req, res, next) {
+  try {
+    await interviewService.sendRecruiterEmail(req.user.id, req.body);
+    res.json({ success: true, message: "Email sent successfully." });
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function listMyInterviews(req, res, next) {
   try {
     const interviews = await interviewService.listMyInterviews(req.user.id);
@@ -43,6 +53,7 @@ async function listCompanyInterviews(req, res, next) {
 }
 module.exports = {
   scheduleInterview,
+  sendRecruiterEmail,
   listMyInterviews,
   listCompanyInterviews,
 };

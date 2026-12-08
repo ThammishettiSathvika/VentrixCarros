@@ -19,11 +19,43 @@ async function createJob(req, res, next) {
 
 async function listActiveJobs(req, res, next) {
   try {
-    const jobs = await jobService.listActiveJobs();
+    if (
+      req.query.page === undefined &&
+      req.query.limit === undefined
+    ) {
+      const jobs = await jobService.listActiveJobs();
+
+      return res.json({
+        success: true,
+        jobs,
+      });
+    }
+
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 20);
+
+    if (
+      !Number.isSafeInteger(page) ||
+      page < 1 ||
+      page > 10000 ||
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid pagination parameters.",
+      });
+    }
+
+    const result = await jobService.listActiveJobs({
+      page,
+      limit,
+    });
 
     res.json({
       success: true,
-      jobs,
+      ...result,
     });
   } catch (error) {
     next(error);

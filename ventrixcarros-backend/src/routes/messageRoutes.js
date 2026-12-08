@@ -2,8 +2,8 @@ const express = require("express");
 const { body, param, validationResult } = require("express-validator");
 const authenticateToken = require("../middleware/auth");
 const allowRoles = require("../middleware/roles");
+const requireActiveSubscription = require("../middleware/requireActiveSubscription");
 const messageController = require("../controllers/messageController");
-
 const router = express.Router();
 
 function rejectInvalidInput(req, res, next) {
@@ -27,6 +27,7 @@ router.get(
   "/conversations",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   messageController.listConversations
 );
 
@@ -34,6 +35,7 @@ router.get(
   "/:candidateId",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   [param("candidateId").isInt({ min: 1 })],
   rejectInvalidInput,
   messageController.listMessages
@@ -43,6 +45,7 @@ router.post(
   "/:candidateId",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   [
     param("candidateId").isInt({ min: 1 }),
     body("body")

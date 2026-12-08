@@ -637,6 +637,138 @@
       margin-left: auto;
     }
 
+    .status-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 16px;
+    }
+
+    .status-tab {
+      padding: 8px 14px;
+      color: var(--muted);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-tab.active,
+    .status-tab:hover {
+      color: var(--royal-blue);
+      background: rgba(44, 131, 248, 0.08);
+      border-color: var(--electric-blue);
+    }
+
+    .screening-summary {
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      color: var(--royal-blue);
+      background: rgba(44, 131, 248, 0.08);
+      border: 1px solid rgba(44, 131, 248, 0.2);
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ai-recommendations {
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .ai-recommendations-head {
+      margin-bottom: 16px;
+    }
+
+    .ai-recommendations-title {
+      margin-bottom: 4px;
+      font-family: "Sora", sans-serif;
+      font-size: 18px;
+    }
+
+    .ai-recommendations-status,
+    .ai-recommendation-empty,
+    .ai-recommendation-summary {
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .ai-recommendation-groups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ai-recommendation-group {
+      min-width: 0;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .ai-recommendation-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ai-recommendation-group-head h3 {
+      font-family: "Sora", sans-serif;
+      font-size: 14px;
+    }
+
+    .ai-recommendation-count {
+      min-width: 28px;
+      padding: 2px 8px;
+      color: var(--royal-blue);
+      background: rgba(44, 131, 248, 0.1);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .ai-recommendation-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .ai-recommendation-card {
+      min-width: 0;
+      padding: 12px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .ai-recommendation-card h4 {
+      margin-bottom: 6px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .ai-recommendation-meta {
+      display: grid;
+      gap: 3px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .ai-recommendation-meta strong {
+      color: var(--deep-navy);
+      overflow-wrap: anywhere;
+    }
+
+    .ai-recommendation-card .btn {
+      margin-top: 10px;
+    }
+
     /* Candidate cards */
     .candidate-grid {
       display: grid;
@@ -802,11 +934,12 @@
 
     .card-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
     .card-actions .btn {
-      flex: 1;
+      flex: 1 1 120px;
     }
 
     .empty-state {
@@ -818,6 +951,83 @@
       background: var(--white);
       border: 1px solid var(--line);
       border-radius: var(--radius);
+    }
+
+    .email-dialog {
+      width: min(680px, calc(100vw - 28px));
+      max-height: calc(100vh - 28px);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      color: var(--deep-navy);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .email-dialog::backdrop {
+      background: rgba(5, 10, 48, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .email-dialog-content {
+      display: grid;
+      gap: 14px;
+      padding: 22px;
+    }
+
+    .email-dialog-head,
+    .email-dialog-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .email-dialog-head h2 {
+      font-family: "Sora", sans-serif;
+      font-size: 20px;
+    }
+
+    .email-dialog-label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .email-dialog-input,
+    .email-dialog-body {
+      width: 100%;
+      padding: 11px 13px;
+      color: var(--deep-navy);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .email-dialog-body {
+      min-height: 220px;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+
+    .email-dialog-message {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .email-recipient {
+      padding: 10px 12px;
+      color: var(--deep-navy);
+      background: var(--bg);
+      border-radius: 10px;
+      overflow-wrap: anywhere;
     }
 
     /* Animation */
@@ -867,6 +1077,10 @@
       .candidate-grid {
         grid-template-columns: repeat(2, 1fr);
       }
+
+      .ai-recommendation-groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 700px) {
@@ -889,12 +1103,22 @@
         grid-template-columns: 1fr;
       }
 
+      .ai-recommendation-groups {
+        grid-template-columns: 1fr;
+      }
+
       .filter-reset {
         margin-left: 0;
       }
     }
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 <body>
   <!-- Sidebar -->
@@ -1148,31 +1372,72 @@
           </div>
         </section>
 
+        <p id="screeningSummary" class="screening-summary" role="status" aria-live="polite" hidden></p>
+
+        <section id="aiRecommendationsSection" class="panel ai-recommendations" aria-labelledby="aiRecommendationsTitle" hidden>
+          <div class="ai-recommendations-head">
+            <h2 id="aiRecommendationsTitle" class="ai-recommendations-title">AI recommendations for the selected job</h2>
+            <p id="aiRecommendationsStatus" class="ai-recommendations-status" role="status" aria-live="polite">Loading saved screening results...</p>
+            <p class="ai-recommendation-summary">These are saved AI recommendations, separate from recruiter application decisions.</p>
+            <p class="ai-recommendation-summary">Total screened: <strong id="aiScreenedCount">—</strong></p>
+          </div>
+          <div class="ai-recommendation-groups">
+            <section class="ai-recommendation-group" aria-labelledby="aiSelectedTitle">
+              <div class="ai-recommendation-group-head">
+                <h3 id="aiSelectedTitle">AI Shortlisted</h3>
+                <span id="aiSelectedCount" class="ai-recommendation-count" aria-label="AI shortlisted count">—</span>
+              </div>
+              <div id="aiSelectedList" class="ai-recommendation-list"></div>
+            </section>
+            <section class="ai-recommendation-group" aria-labelledby="aiRejectedTitle">
+              <div class="ai-recommendation-group-head">
+                <h3 id="aiRejectedTitle">AI Rejected</h3>
+                <span id="aiRejectedCount" class="ai-recommendation-count" aria-label="AI rejected count">—</span>
+              </div>
+              <div id="aiRejectedList" class="ai-recommendation-list"></div>
+            </section>
+            <section class="ai-recommendation-group" aria-labelledby="aiReviewRequiredTitle">
+              <div class="ai-recommendation-group-head">
+                <h3 id="aiReviewRequiredTitle">Review Required</h3>
+                <span id="aiReviewRequiredCount" class="ai-recommendation-count" aria-label="Review required count">—</span>
+              </div>
+              <div id="aiReviewRequiredList" class="ai-recommendation-list"></div>
+            </section>
+          </div>
+        </section>
+
         <section class="stats-grid">
           <div class="stat-card reveal-up delay-1">
-            <div class="stat-label">Candidate applications</div>
+            <div class="stat-label">Total Candidates</div>
             <div class="stat-value" id="candidateTotalCount">0</div>
-            <div class="stat-note">Applications for your company</div>
+            <div class="stat-note">Applications for your company jobs</div>
           </div>
 
           <div class="stat-card reveal-up delay-2">
-            <div class="stat-label">High AI match</div>
-            <div class="stat-value" id="highMatchCount">0</div>
-            <div class="stat-note">AI score of 85% or higher</div>
-          </div>
-
-          <div class="stat-card reveal-up delay-3">
-            <div class="stat-label">Reviewing</div>
-            <div class="stat-value" id="reviewingCount">0</div>
-            <div class="stat-note">Applications under review</div>
-          </div>
-
-          <div class="stat-card reveal-up delay-3">
-            <div class="stat-label">Shortlisted</div>
+            <div class="stat-label">Shortlisted Candidates</div>
             <div class="stat-value" id="shortlistedCount">0</div>
-            <div class="stat-note">Candidates shortlisted for your jobs</div>
+            <div class="stat-note">Applications approved for shortlist</div>
+          </div>
+
+          <div class="stat-card reveal-up delay-3">
+            <div class="stat-label">Rejected Candidates</div>
+            <div class="stat-value" id="rejectedCount">0</div>
+            <div class="stat-note">Applications rejected by a recruiter</div>
+          </div>
+
+          <div class="stat-card reveal-up delay-3">
+            <div class="stat-label">Pending Review</div>
+            <div class="stat-value" id="pendingReviewCount">0</div>
+            <div class="stat-note">Submitted or reviewing applications</div>
           </div>
         </section>
+
+        <nav class="status-tabs" aria-label="Filter candidates by application status">
+          <button type="button" class="status-tab active" data-status-tab="all" aria-pressed="true">All</button>
+          <button type="button" class="status-tab" data-status-tab="shortlisted" aria-pressed="false">Shortlisted</button>
+          <button type="button" class="status-tab" data-status-tab="rejected" aria-pressed="false">Rejected</button>
+          <button type="button" class="status-tab" data-status-tab="pending" aria-pressed="false">Pending Review</button>
+        </nav>
 
         <section class="filters reveal-up delay-2">
           <select id="roleFilter" class="filter-select">
@@ -1212,6 +1477,33 @@
     </main>
   </div>
 
+  <dialog id="rejectionEmailDialog" class="email-dialog" aria-labelledby="rejectionEmailTitle">
+    <form id="rejectionEmailForm" class="email-dialog-content">
+      <div class="email-dialog-head">
+        <h2 id="rejectionEmailTitle">Review rejection email</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="closeRejectionEmail">Close</button>
+      </div>
+      <p class="page-sub">Review and edit the message. It will only be queued after you confirm the complete email.</p>
+      <div>
+        <div class="email-dialog-label">Verified candidate recipient</div>
+        <div id="rejectionEmailRecipient" class="email-recipient"></div>
+      </div>
+      <label class="email-dialog-label" for="rejectionEmailSubject">
+        Subject
+        <input id="rejectionEmailSubject" class="email-dialog-input" type="text" maxlength="200" required />
+      </label>
+      <label class="email-dialog-label" for="rejectionEmailBody">
+        Email body
+        <textarea id="rejectionEmailBody" class="email-dialog-body" maxlength="12000" required></textarea>
+      </label>
+      <p id="rejectionEmailMessage" class="email-dialog-message" role="status" aria-live="polite"></p>
+      <div class="email-dialog-actions">
+        <button type="button" class="btn btn-outline" id="cancelRejectionEmail">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="sendRejectionEmail">Confirm and queue email</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
     const token = localStorage.getItem("ventrixcarrosToken");
@@ -1222,8 +1514,36 @@
     const statusFilter = document.getElementById("statusFilter");
     const scoreFilter = document.getElementById("scoreFilter");
     const resetFilters = document.getElementById("resetFilters");
+    const statusTabButtons = Array.from(document.querySelectorAll("[data-status-tab]"));
+    const rejectionEmailDialog = document.getElementById("rejectionEmailDialog");
+    const rejectionEmailForm = document.getElementById("rejectionEmailForm");
+    const rejectionEmailMessage = document.getElementById("rejectionEmailMessage");
+    const rejectionEmailSubmit = document.getElementById("sendRejectionEmail");
+    const aiRecommendationsSection = document.getElementById("aiRecommendationsSection");
+    const aiRecommendationsStatus = document.getElementById("aiRecommendationsStatus");
+    const aiScreenedCount = document.getElementById("aiScreenedCount");
+    const aiSelectedCount = document.getElementById("aiSelectedCount");
+    const aiRejectedCount = document.getElementById("aiRejectedCount");
+    const aiReviewRequiredCount = document.getElementById("aiReviewRequiredCount");
+    const requestedFilters = new URLSearchParams(window.location.search);
+    const requestedJobId = requestedFilters.get("jobId");
+    const requestedStatusTab = requestedFilters.get("status");
     let candidates = [];
     let shortlistKeys = new Set();
+    let activeStatusTab = statusTabButtons.some(
+      (button) => button.dataset.statusTab === requestedStatusTab
+    ) ? requestedStatusTab : "all";
+    let currentRejectionApplication = null;
+
+    if (requestedJobId) {
+      aiRecommendationsSection.hidden = false;
+    }
+
+    statusTabButtons.forEach((button) => {
+      const selected = button.dataset.statusTab === activeStatusTab;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
 
     function logOut() {
       localStorage.removeItem("ventrixcarrosToken");
@@ -1257,11 +1577,142 @@
       return { value: score, label: `${score}%`, filter: "low", className: "score-low" };
     }
 
+    function emailEventForApplication(application) {
+  const emailType = {
+    rejected: "rejected",
+    shortlisted: "shortlisted",
+    hired: "selected",
+  }[application.status];
+  return emailType
+    ? application.screening_details?.emailNotifications?.[emailType] || null
+    : null;
+    }
+
+    function emailStatusLabel(event) {
+  if (!event) return "Not Sent";
+  if (event.deliveryStatus === "delivered") return "Delivered";
+  if (["failed", "bounced", "complained"].includes(event.deliveryStatus)) return "Failed";
+  if (event.status === "sent") return "Sent";
+  if (event.status === "queued" || event.status === "sending") return "Queued";
+  if (event.status === "failed") return "Failed";
+  return "Not Sent";
+    }
+
+    function showPageMessage(message) {
+  const summary = document.getElementById("screeningSummary");
+  summary.textContent = message;
+  summary.hidden = !message;
+    }
+
+    async function readApiResponse(response) {
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    logOut();
+    throw new Error("Your session expired. Sign in again.");
+  }
+  if (!response.ok) {
+    throw new Error(data.message || "The request could not be completed.");
+  }
+  return data;
+    }
+
     function getCandidateApplications(allApplications) {
   return allApplications.filter(
     (application) => application?.candidate?.id != null
   );
 }
+
+    function getAiRecommendationsForJob(applications, jobId) {
+      const groups = { selected: [], rejected: [], reviewRequired: [] };
+      const matchingApplications = applications.filter((application) => {
+        const applicationJobId = application.job?.id ?? application.job_id;
+        return String(applicationJobId ?? "") === String(jobId);
+      });
+
+      let totalScreened = 0;
+      matchingApplications.forEach((application) => {
+        const details = application.screening_details;
+        const hasSavedScreening =
+          application.ai_score !== null && application.ai_score !== undefined ||
+          Boolean(details && (
+            details.decision ||
+            details.screenedAt ||
+            details.summary ||
+            details.decisionReason
+          ));
+        if (hasSavedScreening) totalScreened += 1;
+
+        const decision = String(details?.decision || "")
+          .trim()
+          .toUpperCase()
+          .replace(/[_-]+/g, " ");
+        if (decision === "SELECTED") groups.selected.push(application);
+        if (decision === "REJECTED") groups.rejected.push(application);
+        if (decision === "REVIEW REQUIRED") groups.reviewRequired.push(application);
+      });
+
+      return { ...groups, totalScreened };
+    }
+
+    function renderAiRecommendationCard(application) {
+      const candidate = application.candidate || {};
+      const job = application.job || {};
+      const details = application.screening_details || {};
+      const summary = details.summary || details.decisionReason;
+      const score = scoreInfo(application.ai_score);
+      const applicationId = escapeHTML(encodeURIComponent(String(application.id ?? "")));
+      const recommendation = String(details.decision || "").trim();
+
+      return `<article class="ai-recommendation-card">
+        <h4>${escapeHTML(candidate.name || "Name unavailable")}</h4>
+        <div class="ai-recommendation-meta">
+          <div>Email: <strong>${escapeHTML(candidate.email || "Not available")}</strong></div>
+          <div>Job: <strong>${escapeHTML(job.title || "Not available")}</strong></div>
+          <div>AI score: <strong>${escapeHTML(score.label)}</strong></div>
+          <div>Recommendation: <strong>${escapeHTML(recommendation || "Not available")}</strong></div>
+        </div>
+        <p class="ai-recommendation-summary">${escapeHTML(summary || "No screening summary available.")}</p>
+        <a class="btn btn-outline btn-sm" href="candidate-detail.html?applicationId=${applicationId}">View candidate</a>
+      </article>`;
+    }
+
+    function renderAiRecommendations(applications, jobId) {
+      if (!jobId) return;
+
+      const groups = getAiRecommendationsForJob(applications, jobId);
+      const selectedList = document.getElementById("aiSelectedList");
+      const rejectedList = document.getElementById("aiRejectedList");
+      const reviewRequiredList = document.getElementById("aiReviewRequiredList");
+      const renderList = (element, items, emptyMessage) => {
+        element.innerHTML = items.length
+          ? items.map(renderAiRecommendationCard).join("")
+          : `<p class="ai-recommendation-empty">${emptyMessage}</p>`;
+      };
+
+      aiScreenedCount.textContent = groups.totalScreened.toLocaleString("en-IN");
+      aiSelectedCount.textContent = groups.selected.length.toLocaleString("en-IN");
+      aiRejectedCount.textContent = groups.rejected.length.toLocaleString("en-IN");
+      aiReviewRequiredCount.textContent = groups.reviewRequired.length.toLocaleString("en-IN");
+      aiRecommendationsStatus.textContent =
+        `Saved screening recommendations for job ${jobId}.`;
+      renderList(selectedList, groups.selected, "No AI shortlisted recommendations for this job.");
+      renderList(rejectedList, groups.rejected, "No AI rejected recommendations for this job.");
+      renderList(reviewRequiredList, groups.reviewRequired, "No candidates currently require review for this job.");
+    }
+
+    function showAiRecommendationsError(message) {
+      if (!requestedJobId) return;
+
+      aiRecommendationsSection.hidden = false;
+      aiRecommendationsStatus.textContent = message;
+      aiScreenedCount.textContent = "—";
+      aiSelectedCount.textContent = "—";
+      aiRejectedCount.textContent = "—";
+      aiReviewRequiredCount.textContent = "—";
+      document.getElementById("aiSelectedList").innerHTML = "";
+      document.getElementById("aiRejectedList").innerHTML = "";
+      document.getElementById("aiReviewRequiredList").innerHTML = "";
+    }
 
     function updateRoleFilter() {
       const selected = roleFilter.value;
@@ -1276,9 +1727,12 @@
 
     function renderStats() {
       document.getElementById("candidateTotalCount").textContent = candidates.length.toLocaleString("en-IN");
-      document.getElementById("highMatchCount").textContent = candidates.filter((application) => Number(application.ai_score) >= 85).length;
-      document.getElementById("reviewingCount").textContent = candidates.filter((application) => application.status === "reviewing").length;
-      document.getElementById("shortlistedCount").textContent = shortlistKeys.size;
+      document.getElementById("shortlistedCount").textContent =
+        candidates.filter((application) => application.status === "shortlisted").length.toLocaleString("en-IN");
+      document.getElementById("rejectedCount").textContent =
+        candidates.filter((application) => application.status === "rejected").length.toLocaleString("en-IN");
+      document.getElementById("pendingReviewCount").textContent =
+        candidates.filter((application) => ["submitted", "reviewing"].includes(application.status)).length.toLocaleString("en-IN");
     }
 
     function applyFilters() {
@@ -1286,13 +1740,20 @@
       const role = roleFilter.value;
       const status = statusFilter.value;
       const score = scoreFilter.value;
+      const statusForTab = (applicationStatus) => {
+        if (activeStatusTab === "shortlisted") return applicationStatus === "shortlisted";
+        if (activeStatusTab === "rejected") return applicationStatus === "rejected";
+        if (activeStatusTab === "pending") return ["submitted", "reviewing"].includes(applicationStatus);
+        return true;
+      };
       let visible = 0;
       document.querySelectorAll(".candidate-card").forEach((card) => {
         const matchesSearch = card.textContent.toLowerCase().includes(search);
         const matchesRole = !role || card.dataset.role === role;
         const matchesStatus = !status || card.dataset.status === status;
         const matchesScore = !score || card.dataset.score === score;
-        const show = matchesSearch && matchesRole && matchesStatus && matchesScore;
+        const matchesTab = statusForTab(card.dataset.status);
+        const show = matchesSearch && matchesRole && matchesStatus && matchesScore && matchesTab;
         card.style.display = show ? "" : "none";
         if (show) visible += 1;
       });
@@ -1322,20 +1783,36 @@
         const location = candidate.location || "Not provided";
         const shortlistKey = `${candidate.id}:${job.id}`;
         const alreadyShortlisted = shortlistKeys.has(shortlistKey);
-        const shortlistButton = job.id
+        const shortlistButton = job.id && application.status !== "shortlisted"
           ? `<button type="button" class="btn btn-primary btn-sm shortlist-button" data-candidate-id="${Number(candidate.id)}" data-job-id="${Number(job.id)}" ${alreadyShortlisted ? "disabled" : ""}>${alreadyShortlisted ? "✓ Shortlisted" : "⭐ Shortlist"}</button>`
           : "";
+        const recommendation = application.screening_details?.decision || "Not screened";
+        const emailEvent = emailEventForApplication(application);
+        const emailStatus = emailStatusLabel(emailEvent);
+        const emailAction = application.status !== "rejected"
+          ? ""
+          : emailEvent?.status === "failed" && emailEvent.retryable && !emailEvent.providerMessageId
+            ? `<button type="button" class="btn btn-outline btn-sm rejection-retry-button" data-event-id="${Number(emailEvent.id)}">Retry email</button>`
+            : emailEvent?.status === "failed"
+              ? `<button type="button" class="btn btn-outline btn-sm" disabled>Failed</button>`
+            : ["queued", "sending", "sent"].includes(emailEvent?.status)
+              ? `<button type="button" class="btn btn-outline btn-sm" disabled>${emailStatus}</button>`
+              : `<button type="button" class="btn btn-outline btn-sm rejection-email-button" data-application-id="${Number(application.id)}">Review rejection email</button>`;
         const roleLabel = job.title ? `Applied for ${job.title}` : "Applicant profile";
         return `<article class="candidate-card reveal-up delay-2" data-application="${Number(application.id)}" data-role="${escapeHTML(job.id)}" data-status="${escapeHTML(application.status)}" data-score="${score.filter}" style="animation-delay:${Math.min(index * 0.04, 0.4)}s">
           <span class="status-badge ${badgeClass}">${escapeHTML(statusLabel)}</span>
           <div class="candidate-top"><div class="candidate-avatar">${escapeHTML(initials || "C")}</div><div><h3 class="candidate-name">${escapeHTML(name)}</h3><p class="candidate-role">${escapeHTML(roleLabel)}</p></div></div>
           <div class="candidate-meta">
+            <div class="meta-row"><span>Email</span><strong>${escapeHTML(candidate.email || "Not provided")}</strong></div>
+            <div class="meta-row"><span>Applied job</span><strong>${escapeHTML(job.title || "Not available")}</strong></div>
             <div class="meta-row"><span>AI match</span><strong class="${score.className}">${escapeHTML(score.label)}</strong></div>
+            <div class="meta-row"><span>AI recommendation</span><strong>${escapeHTML(recommendation)}</strong></div>
+            <div class="meta-row"><span>Application status</span><strong>${escapeHTML(statusLabel)}</strong></div>
+            <div class="meta-row"><span>Email delivery</span><strong>${escapeHTML(emailStatus)}</strong></div>
             <div class="meta-row"><span>Location</span><strong>${escapeHTML(location)}</strong></div>
-            <div class="meta-row"><span>Application</span><strong>${escapeHTML(statusLabel)}</strong></div>
           </div>
           <div class="skills">${skillsHTML}</div>
-          <div class="card-actions"><button type="button" class="btn btn-outline btn-sm view-button" data-application-id="${Number(application.id)}">View profile</button>${shortlistButton}</div>
+          <div class="card-actions"><button type="button" class="btn btn-outline btn-sm view-button" data-application-id="${Number(application.id)}">View profile</button>${shortlistButton}${emailAction}</div>
         </article>`;
       }).join("");
       updateRoleFilter();
@@ -1362,13 +1839,150 @@
         candidates = getCandidateApplications(allApplications);
         const entries = Array.isArray(shortlistData.entries) ? shortlistData.entries : [];
         shortlistKeys = new Set(entries.map((entry) => `${entry.candidate_id}:${entry.job_id}`));
+        renderAiRecommendations(candidates, requestedJobId);
         renderCandidates();
+        if (requestedJobId && candidates.some((application) =>
+          String(application.job?.id || application.job_id) === requestedJobId
+        )) {
+          roleFilter.value = requestedJobId;
+          applyFilters();
+        }
+        showScreeningSummary();
       } catch (error) {
         console.error("Loading candidates failed:", error);
+        showAiRecommendationsError(
+          error.message || "Could not load saved AI screening recommendations."
+        );
         candidateGrid.innerHTML = `<div class="panel-sub">${escapeHTML(error.message || "Could not load candidates.")}</div>`;
         emptyState.style.display = "none";
       }
     }
+
+    function showScreeningSummary() {
+      const savedSummary = sessionStorage.getItem("ventrixcarros.screeningSummary");
+      if (!savedSummary) return;
+      sessionStorage.removeItem("ventrixcarros.screeningSummary");
+      try {
+        const summary = JSON.parse(savedSummary);
+        if (String(summary.jobId) !== String(requestedJobId)) return;
+        showPageMessage(
+          `Screening complete: ${summary.screened} applications — ${summary.selected} recommended selected, ${summary.rejected} recommended rejected, ${summary.reviewRequired} requiring review. Recommendations do not change application status.`
+        );
+      } catch {
+        showPageMessage("Screening completed. Candidate results are shown below.");
+      }
+    }
+
+    async function openRejectionEmail(applicationId) {
+      const application = candidates.find(
+        (item) => Number(item.id) === Number(applicationId)
+      );
+      if (!application || application.status !== "rejected") {
+        showPageMessage("A rejection email is available only for an application rejected by a recruiter.");
+        return;
+      }
+
+      currentRejectionApplication = application;
+      rejectionEmailMessage.textContent = "Generating a personalized draft…";
+      rejectionEmailSubmit.disabled = true;
+      document.getElementById("rejectionEmailRecipient").textContent =
+        application.candidate?.email || "Verifying recipient…";
+      rejectionEmailDialog.showModal();
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/applications/${encodeURIComponent(application.id)}/rejection-email/draft`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        const data = await readApiResponse(response);
+        document.getElementById("rejectionEmailRecipient").textContent =
+          data.draft.recipientEmail;
+        document.getElementById("rejectionEmailSubject").value =
+          data.draft.subject;
+        document.getElementById("rejectionEmailBody").value =
+          data.draft.body;
+        rejectionEmailMessage.textContent =
+          "Edit the draft as needed. Nothing is sent until you confirm.";
+        rejectionEmailSubmit.disabled = false;
+      } catch (error) {
+        rejectionEmailMessage.textContent =
+          error.message || "Could not generate the rejection email.";
+      }
+    }
+
+    async function retryRejectionEmail(button) {
+      if (!window.confirm("Queue a safe retry for this failed email?")) return;
+      button.disabled = true;
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/applications/email-events/${encodeURIComponent(button.dataset.eventId)}/retry`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        const data = await readApiResponse(response);
+        showPageMessage(data.message || "Email retry queued.");
+        await loadCandidates();
+      } catch (error) {
+        showPageMessage(error.message || "Could not queue the email retry.");
+        button.disabled = false;
+      }
+    }
+
+    rejectionEmailForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentRejectionApplication || !rejectionEmailForm.reportValidity()) return;
+
+      const recipient = document.getElementById("rejectionEmailRecipient").textContent;
+      const subject = document.getElementById("rejectionEmailSubject").value.trim();
+      const body = document.getElementById("rejectionEmailBody").value.trim();
+      const confirmation =
+        `Queue this rejection email for delivery?\n\nTo: ${recipient}\nSubject: ${subject}\n\n${body}`;
+      if (!window.confirm(confirmation)) return;
+
+      rejectionEmailSubmit.disabled = true;
+      rejectionEmailSubmit.textContent = "Queueing…";
+      rejectionEmailMessage.textContent = "Saving your approved email…";
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/applications/${encodeURIComponent(currentRejectionApplication.id)}/rejection-email/send`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ subject, body }),
+          }
+        );
+        const data = await readApiResponse(response);
+        rejectionEmailDialog.close();
+        showPageMessage(data.message || "Rejection email queued for delivery.");
+        await loadCandidates();
+      } catch (error) {
+        rejectionEmailMessage.textContent =
+          error.message || "Could not queue the rejection email.";
+      } finally {
+        rejectionEmailSubmit.disabled = false;
+        rejectionEmailSubmit.textContent = "Confirm and queue email";
+      }
+    });
+
+    function closeRejectionEmailDialog() {
+      rejectionEmailDialog.close();
+      currentRejectionApplication = null;
+      rejectionEmailMessage.textContent = "";
+      rejectionEmailForm.reset();
+    }
+
+    document.getElementById("closeRejectionEmail")
+      .addEventListener("click", closeRejectionEmailDialog);
+    document.getElementById("cancelRejectionEmail")
+      .addEventListener("click", closeRejectionEmailDialog);
 
     async function addToShortlist(button) {
       const candidateId = Number(button.dataset.candidateId);
@@ -1386,9 +2000,8 @@
         if (response.status === 401) return logOut();
         if (!response.ok) throw new Error(data.message || "Could not add this candidate to the shortlist.");
         shortlistKeys.add(`${candidateId}:${jobId}`);
-        button.textContent = "✓ Shortlisted";
-        alert(data.message || "Candidate shortlisted and congratulations email sent.");
-        renderStats();
+        showPageMessage(data.message || "Candidate shortlisted.");
+        await loadCandidates();
       } catch (error) {
         button.disabled = false;
         alert(error.message || "Could not add this candidate to the shortlist.");
@@ -1396,6 +2009,18 @@
     }
 
     candidateGrid.addEventListener("click", (event) => {
+      const rejectionEmailButton = event.target.closest(".rejection-email-button");
+      if (rejectionEmailButton) {
+        event.stopPropagation();
+        openRejectionEmail(rejectionEmailButton.dataset.applicationId);
+        return;
+      }
+      const retryButton = event.target.closest(".rejection-retry-button");
+      if (retryButton) {
+        event.stopPropagation();
+        retryRejectionEmail(retryButton);
+        return;
+      }
       const shortlistButton = event.target.closest(".shortlist-button");
       if (shortlistButton) {
         event.stopPropagation();
@@ -1420,11 +2045,28 @@
     roleFilter.addEventListener("change", applyFilters);
     statusFilter.addEventListener("change", applyFilters);
     scoreFilter.addEventListener("change", applyFilters);
+    statusTabButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeStatusTab = button.dataset.statusTab;
+        statusTabButtons.forEach((tab) => {
+          const selected = tab === button;
+          tab.classList.toggle("active", selected);
+          tab.setAttribute("aria-pressed", String(selected));
+        });
+        applyFilters();
+      });
+    });
     resetFilters.addEventListener("click", () => {
       searchInput.value = "";
       roleFilter.value = "";
       statusFilter.value = "";
       scoreFilter.value = "";
+      activeStatusTab = "all";
+      statusTabButtons.forEach((tab) => {
+        const selected = tab.dataset.statusTab === "all";
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-pressed", String(selected));
+      });
       applyFilters();
     });
 function csvCell(value) {

@@ -76,13 +76,13 @@
     .sidebar-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       font-family: "Sora", sans-serif;
       font-weight: 800;
       letter-spacing: -0.5px;
       color: var(--deep-navy);
-      padding: 10px 12px;
-      margin-bottom: 18px;
+      padding: 6px 8px;
+      margin-bottom: 14px;
     }
 
     .sidebar-brand img {
@@ -309,39 +309,6 @@
       font-size: 20px;
       letter-spacing: -0.5px;
       color: var(--deep-navy);
-    }
-
-    .search-wrap {
-      flex: 1;
-      max-width: 420px;
-      position: relative;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 11px 16px 11px 38px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--deep-navy);
-      background: var(--white);
-      transition: 0.2s ease;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--electric-blue);
-      box-shadow: 0 0 0 4px rgba(44, 131, 248, 0.12);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      color: var(--muted);
     }
 
     .nav-right {
@@ -618,6 +585,194 @@
       margin-bottom: 20px;
     }
 
+    .workflow-panel {
+      margin-bottom: 20px;
+    }
+
+    .workflow-head {
+      align-items: center;
+      gap: 16px;
+    }
+
+    .workflow-subtitle {
+      margin-top: 5px;
+    }
+
+    .workflow-job-filter {
+      min-width: 190px;
+    }
+
+    .workflow-job-filter label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .workflow-job-filter select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--deep-navy);
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .workflow-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .workflow-metric {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+    }
+
+    .workflow-icon {
+      display: grid;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .workflow-metric--applications .workflow-icon { background: #eaf2ff; color: #2563eb; }
+    .workflow-metric--screened .workflow-icon { background: #f2eaff; color: #7c3aed; }
+    .workflow-metric--review .workflow-icon { background: #fff3e5; color: #d97706; }
+    .workflow-metric--shortlisted .workflow-icon { background: #eef0ff; color: #4f46e5; }
+    .workflow-metric--selected .workflow-icon { background: #e8f8ef; color: #15803d; }
+    .workflow-metric--rejected .workflow-icon { background: #fff0f0; color: #dc2626; }
+
+    .workflow-metric-copy {
+      min-width: 0;
+    }
+
+    .workflow-metric strong {
+      display: block;
+      color: var(--deep-navy);
+      font: 700 22px "Sora", sans-serif;
+      line-height: 1.2;
+    }
+
+    .workflow-metric-copy > span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .screening-progress {
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f7faff;
+    }
+
+    .screening-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    .screening-progress-title {
+      margin: 0;
+      color: var(--deep-navy);
+      font: 700 14px "Sora", sans-serif;
+    }
+
+    .screening-progress-summary {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .screening-progress-percent {
+      color: var(--royal-blue);
+      font: 700 20px "Sora", sans-serif;
+      white-space: nowrap;
+    }
+
+    .screening-progress-track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e2eaf5;
+    }
+
+    .screening-progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3888f7, #6658ed);
+      transition: width 240ms ease;
+    }
+
+    .pipeline-review {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      border: 1px solid #f3dfc5;
+      border-radius: 14px;
+      background: #fffaf3;
+    }
+
+    .pipeline-review-copy {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .pipeline-review .workflow-icon {
+      flex-shrink: 0;
+      background: #fff0d9;
+      color: #c26b0b;
+    }
+
+    .pipeline-review strong {
+      display: block;
+      color: var(--deep-navy);
+      font-size: 13px;
+    }
+
+    .pipeline-review p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .workflow-message {
+      min-height: 18px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .workflow-message.is-error {
+      color: #b42318;
+    }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -864,6 +1019,24 @@
         grid-template-columns: 1fr;
       }
 
+      .workflow-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workflow-head,
+      .pipeline-review {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .workflow-job-filter {
+        width: 100%;
+      }
+
+      .pipeline-review > .btn {
+        width: 100%;
+      }
+
       .quick-actions {
         width: 100%;
       }
@@ -872,19 +1045,19 @@
         flex: 1;
       }
 
-      .search-wrap {
-        order: 3;
-        max-width: 100%;
-        margin: 10px 0 0;
-        width: 100%;
-      }
-
       .topbar-inner {
         flex-wrap: wrap;
       }
     }
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 
 <body>
@@ -1062,15 +1235,6 @@
           <div class="page-title">Company Dashboard</div>
         </div>
 
-        <div class="search-wrap">
-          <span class="search-icon">🔎</span>
-          <input
-            class="search-input"
-            type="text"
-            placeholder="Search jobs, candidates, or companies..."
-          />
-        </div>
-
         <div class="nav-right">
           <button class="icon-btn" id="notificationButton" title="Notifications">
             🔔
@@ -1161,11 +1325,6 @@
           </div>
 
           <div class="quick-actions">
-            <a href="jobs.html" class="btn btn-primary">
-              <span class="plus-icon">+</span>
-              Post a job
-            </a>
-            <a href="candidates.html" class="btn btn-outline">👥 View candidates</a>
             <a href="analytics.html" class="btn btn-outline">📊 Analytics</a>
           </div>
         </div>
@@ -1196,26 +1355,91 @@
           </div>
         </div>
 
+        <section class="panel workflow-panel reveal-up" aria-labelledby="workflowTitle">
+          <div class="panel-head workflow-head">
+            <div>
+              <h2 class="panel-title" id="workflowTitle">Recruitment Pipeline</h2>
+              <p class="panel-sub workflow-subtitle">Track and manage your hiring progress in one place.</p>
+            </div>
+            <div class="workflow-job-filter">
+              <label for="workflowJobFilter">Job</label>
+              <select id="workflowJobFilter">
+                <option value="">All jobs</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="workflow-metrics" id="workflowMetrics" aria-live="polite">
+            <div class="workflow-metric workflow-metric--applications">
+              <span class="workflow-icon" aria-hidden="true">▤</span>
+              <div class="workflow-metric-copy"><strong id="workflowTotal">—</strong><span>Total Applications</span></div>
+            </div>
+            <div class="workflow-metric workflow-metric--screened">
+              <span class="workflow-icon" aria-hidden="true">✦</span>
+              <div class="workflow-metric-copy"><strong id="workflowScreened">—</strong><span>AI Screened</span></div>
+            </div>
+            <div class="workflow-metric workflow-metric--review">
+              <span class="workflow-icon" aria-hidden="true">◷</span>
+              <div class="workflow-metric-copy"><strong id="workflowReview">—</strong><span>Awaiting Recruiter Review</span></div>
+            </div>
+            <div class="workflow-metric workflow-metric--shortlisted">
+              <span class="workflow-icon" aria-hidden="true">★</span>
+              <div class="workflow-metric-copy"><strong id="workflowShortlisted">—</strong><span>Shortlisted</span></div>
+            </div>
+            <div class="workflow-metric workflow-metric--selected">
+              <span class="workflow-icon" aria-hidden="true">✓</span>
+              <div class="workflow-metric-copy"><strong id="workflowSelected">—</strong><span>Selected</span></div>
+            </div>
+            <div class="workflow-metric workflow-metric--rejected">
+              <span class="workflow-icon" aria-hidden="true">×</span>
+              <div class="workflow-metric-copy"><strong id="workflowRejected">—</strong><span>Rejected</span></div>
+            </div>
+          </div>
+
+          <section class="screening-progress" aria-labelledby="screeningProgressTitle">
+            <div class="screening-progress-head">
+              <div>
+                <h3 class="screening-progress-title" id="screeningProgressTitle">Screening Progress</h3>
+                <span class="screening-progress-summary" id="workflowProgressSummary">Loading screening progress...</span>
+              </div>
+              <strong class="screening-progress-percent" id="workflowProgressPercent">—</strong>
+            </div>
+            <div class="screening-progress-track" id="workflowProgress" role="progressbar" aria-label="AI screening completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="screening-progress-fill" id="workflowProgressFill"></div>
+            </div>
+          </section>
+
+          <div class="pipeline-review">
+            <div class="pipeline-review-copy">
+              <span class="workflow-icon" aria-hidden="true">◎</span>
+              <div>
+                <strong><span id="workflowReviewCalloutCount">—</span> candidates awaiting recruiter review</strong>
+                <p>Review AI recommendations and make informed hiring decisions.</p>
+              </div>
+            </div>
+            <a id="reviewCandidatesLink" class="btn btn-primary" href="candidates.html?status=pending">Review Candidates</a>
+          </div>
+          <p class="workflow-message" id="workflowMessage" role="status"></p>
+        </section>
+
         <div class="main-grid">
           <section class="panel reveal-up delay-3">
             <div class="panel-head">
               <div>
-                <h2 class="panel-title">AI Insights</h2>
+                <h2 class="panel-title">Workflow reminders</h2>
                 <p class="panel-sub">
-                  Smart suggestions to improve your hiring process
+                  Important controls in the recruitment process
                 </p>
               </div>
-              <span class="ai-badge">● AI Active</span>
             </div>
 
             <div class="insights-list">
               <div class="insight-card">
                 <div class="insight-icon">🎯</div>
                 <div class="insight-text">
-                  <strong>Top 5 candidates for “Frontend Developer”</strong>
+                  <strong>Recruiter approval stays in control</strong>
                   <span>
-                    AI identified 5 strong matches with 85%+ fit based on skills
-                    and experience.
+                    AI screening is advisory. Application decisions are recorded only after a recruiter acts.
                   </span>
                 </div>
               </div>
@@ -1223,10 +1447,9 @@
               <div class="insight-card">
                 <div class="insight-icon">⏱</div>
                 <div class="insight-text">
-                  <strong>Reduce time-to-hire by 22%</strong>
+                  <strong>Resume gaps need manual review</strong>
                   <span>
-                    Automate initial screening for high-volume roles to cut manual
-                    review time.
+                    Applications with missing or unprocessed resume evidence remain visible for review.
                   </span>
                 </div>
               </div>
@@ -1234,10 +1457,9 @@
               <div class="insight-card">
                 <div class="insight-icon">🧭</div>
                 <div class="insight-text">
-                  <strong>Job description optimization</strong>
+                  <strong>Email delivery is consent-gated</strong>
                   <span>
-                    Rewrite requirements for “AI Engineer” to attract more
-                    mid–senior candidates.
+                    Decision notifications require candidate consent and an account email that matches the profile.
                   </span>
                 </div>
               </div>
@@ -1403,6 +1625,143 @@
       }).join("");
     }
 
+    function populateWorkflowJobs(jobs) {
+      const select = document.getElementById("workflowJobFilter");
+      const selectedJob = select.value;
+      const options = ['<option value="">All jobs</option>'];
+      for (const job of jobs) {
+        options.push(
+          `<option value="${escapeHTML(job.id)}">${escapeHTML(job.title || `Job ${job.id}`)}${job.status === "active" ? "" : " (inactive)"}</option>`
+        );
+      }
+      select.innerHTML = options.join("");
+      if (jobs.some((job) => String(job.id) === selectedJob)) {
+        select.value = selectedJob;
+      }
+    }
+
+    function updateReviewCandidatesLink() {
+      const link = document.getElementById("reviewCandidatesLink");
+      const url = new URL("candidates.html", window.location.href);
+      url.searchParams.set("status", "pending");
+      const jobId = document.getElementById("workflowJobFilter").value;
+      if (jobId) url.searchParams.set("jobId", jobId);
+      link.href = `${url.pathname.split("/").pop()}${url.search}`;
+    }
+
+    function setWorkflowLoading() {
+      for (const elementId of [
+        "workflowTotal",
+        "workflowScreened",
+        "workflowReview",
+        "workflowShortlisted",
+        "workflowSelected",
+        "workflowRejected",
+        "workflowReviewCalloutCount",
+      ]) {
+        document.getElementById(elementId).textContent = "—";
+      }
+      document.getElementById("workflowProgressSummary").textContent =
+        "Loading screening progress...";
+      document.getElementById("workflowProgressPercent").textContent = "—";
+      document.getElementById("workflowProgress").setAttribute("aria-valuenow", "0");
+      document.getElementById("workflowProgressFill").style.width = "0%";
+      const message = document.getElementById("workflowMessage");
+      message.classList.remove("is-error");
+      message.textContent = "Loading recruitment pipeline...";
+    }
+
+    function renderWorkflowMetrics(metrics) {
+      const metricElements = {
+        totalApplications: "workflowTotal",
+        aiScreened: "workflowScreened",
+        awaitingReview: "workflowReview",
+        shortlisted: "workflowShortlisted",
+        selected: "workflowSelected",
+        rejected: "workflowRejected",
+      };
+      const counts = {};
+      for (const metricName of Object.keys(metricElements)) {
+        const count = Number(metrics[metricName]);
+        if (!Number.isSafeInteger(count) || count < 0) {
+          throw new Error("Recruitment pipeline data is incomplete or invalid.");
+        }
+        counts[metricName] = count;
+      }
+      for (const [metricName, elementId] of Object.entries(metricElements)) {
+        const count = counts[metricName];
+        document.getElementById(elementId).textContent =
+          count.toLocaleString("en-IN");
+      }
+
+      const total = counts.totalApplications;
+      const screened = counts.aiScreened;
+      const percent = total === 0
+        ? 0
+        : Math.min(100, Math.round((screened / total) * 100));
+      const progress = document.getElementById("workflowProgress");
+      progress.setAttribute("aria-valuenow", String(percent));
+      progress.setAttribute(
+        "aria-valuetext",
+        `${screened} of ${total} applications screened (${percent}%)`
+      );
+      document.getElementById("workflowProgressFill").style.width = `${percent}%`;
+      document.getElementById("workflowProgressPercent").textContent = `${percent}%`;
+      document.getElementById("workflowProgressSummary").textContent =
+        `${screened.toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")} applications screened`;
+      document.getElementById("workflowReviewCalloutCount").textContent =
+        counts.awaitingReview.toLocaleString("en-IN");
+    }
+
+    async function loadRecruitmentWorkflow() {
+      const message = document.getElementById("workflowMessage");
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      setWorkflowLoading();
+      updateReviewCandidatesLink();
+      const parameters = new URLSearchParams();
+      const jobId = document.getElementById("workflowJobFilter").value;
+      if (jobId) parameters.set("jobId", jobId);
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/dashboard/workflow?${parameters.toString()}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          logOut();
+          return;
+        }
+        if (!response.ok) {
+          throw new Error(data.message || "Could not load recruitment workflow.");
+        }
+
+        if (!data.metrics || !Array.isArray(data.jobs)) {
+          throw new Error("Recruitment pipeline data is incomplete.");
+        }
+        renderWorkflowMetrics(data.metrics);
+        populateWorkflowJobs(Array.isArray(data.jobs) ? data.jobs : []);
+        updateReviewCandidatesLink();
+        message.textContent = Number(data.metrics.totalApplications) === 0
+          ? "No applications have been received for this selection yet."
+          : "";
+      } catch (error) {
+        console.error("Recruitment workflow loading error:", error);
+        message.classList.add("is-error");
+        message.textContent =
+          error.message || "Could not load recruitment pipeline.";
+      }
+    }
+
+    document.getElementById("workflowJobFilter").addEventListener(
+      "change",
+      loadRecruitmentWorkflow
+    );
+
     async function loadDashboardSummary() {
       const rows = document.getElementById("recentCandidateRows");
       if (!token) {
@@ -1445,6 +1804,7 @@
 
     loadDashboardAccount();
     loadDashboardSummary();
+    loadRecruitmentWorkflow();
   </script>
 
   <script src="notification.js"></script>

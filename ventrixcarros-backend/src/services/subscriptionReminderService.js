@@ -85,12 +85,18 @@ async function sendUpcomingRenewalReminders() {
         }
       );
 
-      await sendRenewalReminderEmail(
-        company.email,
-        company.name,
-        plan.name,
-        expiryDate
-      );
+      // Generate a unique key for this subscription reminder
+const idempotencyKey =
+  `subscription-reminder-${subscription.id}-${targetDate}`;
+
+// Send the reminder to the registered company email
+await sendRenewalReminderEmail(
+  company.email,
+  company.name,
+  plan.name,
+  expiryDate,
+  idempotencyKey
+);
 
       // Record the expiry date for which the reminder was sent.
       await subscription.update({

@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const compression = require("compression");
 const rateLimit = require("express-rate-limit");
 
 const authRoutes = require("./routes/authRoutes");
@@ -20,11 +21,13 @@ const aiRoutes = require("./routes/aiRoutes");
 const supportRoutes = require("./routes/supportRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const telecallerRoutes = require("./routes/telecallerRoutes");
+const webhookRoutes = require("./routes/webhookRoutes");
 
 const app = express();
 
 // Security
 app.use(helmet());
+app.use(compression());
 
 // CORS configuration
 const allowedOrigins = [
@@ -52,18 +55,27 @@ app.use(
   express.json({
     limit: "1mb",
     verify: function (req, res, buffer) {
-      if (req.originalUrl.startsWith("/api/payments/webhook")) {
+      if (
+        req.originalUrl.startsWith("/api/payments/webhook") ||
+        req.originalUrl.startsWith("/api/webhooks/resend")
+      ) {
         req.rawBody = Buffer.from(buffer);
       }
     }
   })
 );
 
-// Rate limiting
+// Global API rate limiting
 app.use(
   rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 200
+    windowMs: 60 * 1000,
+    limit: 300,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: "Too many requests. Please try again shortly."
+    }
   })
 );
 
@@ -92,6 +104,7 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/support", supportRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/telecaller", telecallerRoutes);
+app.use("/api/webhooks", webhookRoutes);
 
 // 404 handler
 app.use((req, res) => {

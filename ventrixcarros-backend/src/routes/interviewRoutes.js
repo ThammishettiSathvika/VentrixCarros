@@ -2,6 +2,7 @@ const express = require("express");
 const { body, param, validationResult } = require("express-validator");
 const authenticateToken = require("../middleware/auth");
 const allowRoles = require("../middleware/roles");
+const requireActiveSubscription = require("../middleware/requireActiveSubscription");
 const interviewController = require("../controllers/interviewController");
 
 const router = express.Router();
@@ -26,6 +27,7 @@ router.get(
   "/",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   interviewController.listCompanyInterviews
 );
 router.get(
@@ -35,9 +37,44 @@ router.get(
   interviewController.listMyInterviews
 );
 router.post(
+  "/email",
+  authenticateToken,
+  allowRoles("recruiter"),
+  requireActiveSubscription,
+  [
+    body("applicationId")
+      .optional({ checkFalsy: true })
+      .isInt({ min: 1 })
+      .withMessage("Application ID must be a positive number."),
+    body("email")
+      .trim()
+      .isEmail()
+      .withMessage("Enter a valid recipient email address.")
+      .isLength({ max: 254 })
+      .withMessage("Recipient email must be 254 characters or fewer."),
+    body("subject")
+      .trim()
+      .notEmpty()
+      .withMessage("Email subject is required.")
+      .isLength({ max: 200 })
+      .withMessage("Email subject must be 200 characters or fewer.")
+      .custom((value) => !/[\r\n]/.test(value))
+      .withMessage("Email subject must be one line."),
+    body("body")
+      .trim()
+      .notEmpty()
+      .withMessage("Email body is required.")
+      .isLength({ max: 12000 })
+      .withMessage("Email body must be 12000 characters or fewer."),
+  ],
+  rejectInvalidInput,
+  interviewController.sendRecruiterEmail
+);
+router.post(
   "/applications/:applicationId",
   authenticateToken,
   allowRoles("recruiter"),
+  requireActiveSubscription,
   [
     param("applicationId")
       .isInt({ min: 1 })

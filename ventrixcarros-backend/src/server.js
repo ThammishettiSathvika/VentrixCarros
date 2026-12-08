@@ -3,6 +3,16 @@ const cron = require("node-cron");
 const {
   sendUpcomingRenewalReminders,
 } = require("./services/subscriptionReminderService");
+const {
+  expireSubscriptions,
+} = require("./services/subscriptionService");
+const {
+  dispatchPendingApplicationEmails,
+} = require("./services/applicationEmailDispatcher");
+const {
+  dispatchPendingSubscriptionEmails,
+  isSubscriptionEmailEnabled,
+} = require("./services/subscriptionEmailDispatcher");
 
 const app = require("./app");
 const sequelize = require("./config/database");
@@ -290,34 +300,119 @@ LoginOtp.belongsTo(User, {
 
 const port = Number(process.env.PORT || 5000);
 
+// Prevent overlapping subscription expiry checks
+let isExpiryCheckRunning = false;
+
+// Run automatic subscription expiry check
+async function runSubscriptionExpiryCheck() {
+  if (isExpiryCheckRunning) {
+    return;
+  }
+
+  isExpiryCheckRunning = true;
+
+  try {
+    await expireSubscriptions();
+  } catch (error) {
+    console.error(
+      "Subscription expiry scheduler error:",
+      error
+    );
+  } finally {
+    isExpiryCheckRunning = false;
+  }
+}
 async function start() {
   try {
     await sequelize.authenticate();
-await sequelize.sync();
-console.log("MySQL connection established.");
+    await sequelize.sync();
+    console.log("MySQL connection established.");
+    // Enable automatic expiry only when explicitly configured
+if (process.env.ENABLE_SUBSCRIPTION_EXPIRY === "true") {
+  // Check expired subscriptions when the server starts
+  await runSubscriptionExpiryCheck();
 
-// Send subscription expiry reminders every day at 9:00 AM IST.
-cron.schedule(
-  "0 9 * * *",
-  async () => {
-    console.log("Starting daily subscription reminder check...");
+  // Check expired subscriptions every minute
+  cron.schedule("* * * * *", async () => {
+    await runSubscriptionExpiryCheck();
+  });
 
-    try {
-      await sendUpcomingRenewalReminders();
-    } catch (error) {
-      console.error("Subscription reminder scheduler error:", error);
+  console.log("Automatic subscription expiry scheduler started.");
+}
+
+    cron.schedule(
+      "0 9 * * *",
+      async () => {
+        console.log("Starting daily subscription reminder check...");
+
+        try {
+          await sendUpcomingRenewalReminders();
+        } catch (error) {
+          console.error("Subscription reminder scheduler error:", error);
+        }
+      },
+      {
+        timezone: "Asia/Kolkata",
+      }
+    );
+
+    cron.schedule("* * * * *", async () => {
+      try {
+        const result = await dispatchPendingApplicationEmails();
+        if (result.processed) {
+          console.log(
+            `Automated application email batch processed: ${result.processed}.`
+          );
+        }
+      } catch (error) {
+        console.error("Automated application email scheduler error:", error);
+      }
+    });
+
+    // Automatic subscription email notification scheduler
+if (isSubscriptionEmailEnabled()) {
+  cron.schedule(
+    "* * * * *",
+    async () => {
+      try {
+        const result =
+          await dispatchPendingSubscriptionEmails();
+
+        if (result.processed) {
+          console.log(
+            `Subscription email batch processed: ${result.processed}.`
+          );
+
+          console.log(
+            `Sent: ${result.sent}, Failed: ${result.failed}, Blocked: ${result.blocked}, Skipped: ${result.skipped}, Errors: ${result.errors}`
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Subscription email scheduler error:",
+          error
+        );
+      }
+    },
+    {
+      timezone: "Asia/Kolkata",
     }
-  },
-  {
-    timezone: "Asia/Kolkata",
-  }
-);
+  );
 
-console.log("Subscription reminder scheduler started.");
+  console.log(
+    "Automatic subscription email scheduler started."
+  );
+} else {
+  console.log(
+    "Automatic subscription email scheduler is disabled."
+  );
+}
 
-app.listen(port, () => {
-  console.log(`API listening at http://localhost:${port}`);
-});
+    console.log("Subscription and application email schedulers started.");
+
+    app.listen(port, () => {
+      console.log(`API listening at http://localhost:${port}`);
+    });
   } catch (error) {
     console.error("Unable to start the API:", error);
     process.exit(1);

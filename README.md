@@ -34,7 +34,19 @@ VentrixCarros is a company recruitment platform. The frontend is plain HTML, CSS
 
 5. Open the `company app` folder in VS Code and use Live Server to open `index.html`. The shared frontend API setting is in `company app/config.js`; its local value points to `http://localhost:5000/api`.
 
-For an existing database, apply `ventrixcarros-backend/migrations/20261129_add_automated_screening.sql` after the shortlist-fields migration before deploying this version. Set `AI_SCREENING_SELECT_THRESHOLD` and `AI_SCREENING_REJECT_THRESHOLD` in the backend environment for defaults; a job can override these and list mandatory skills or qualifications when it is created. Screening requires valid OpenAI credentials. Shortlist notifications require `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; rejected and review-required candidates are not emailed.
+For an existing database, apply the existing shortlist/screening migrations in order before deploying code that uses their columns. Set `AI_SCREENING_SELECT_THRESHOLD` and `AI_SCREENING_REJECT_THRESHOLD` in the backend environment for defaults; a job can override these and list mandatory skills or qualifications when it is created. Screening requires valid OpenAI credentials.
+
+## Recruitment workflow automation
+
+Resume intake is API-only in this repository; the student-facing application site is a separate integration. Candidate applications may use `POST /api/applications/:jobId` with multipart form data containing an optional `resume` and `communicationConsent=true` only after the candidate has explicitly agreed to recruitment email notifications. Intake and AI screening do not make final application decisions or send email.
+
+The recruiter can run screening for every eligible application on the selected job from `ai-recruitment.html`; existing assessments are reused, and the Candidates page opens filtered to that job. The Candidates page totals and status tabs are based on the company's application records. AI recommendations do not change application decisions.
+
+Shortlist and hire decisions can create idempotent email events. A rejected status alone never queues a rejection email: the recruiter must open the Candidates-page preview, review/edit the message, and explicitly confirm queueing it. Rejection drafts require OpenAI access. Email delivery is asynchronous and only runs when `RECRUITMENT_AUTOMATION_MODE=live`; the default is `disabled`, and `test` also never contacts providers. Notifications require explicit candidate consent and matching valid candidate-account/profile email addresses. Resend must be configured with `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. The worker retries eligible transient provider failures up to three attempts, and recruiters can queue an eligible failed event for retry through the authenticated retry endpoint. A provider acceptance is not a delivery receipt.
+
+Rejection email queueing checks that the email outbox table exists and returns an explicit service-unavailable error when it does not. No outbox migration is applied automatically.
+
+The new outbox migration, `ventrixcarros-backend/migrations/20261202_create_application_email_events.sql`, is intentionally not run by `sequelize.sync()` and has not been applied automatically. Before enabling the `/api/dashboard/workflow` endpoint or live email automation on an existing database, take and verify a full database backup, then have the database administrator review and apply this migration. It creates a separate event table and does not alter or remove existing application rows. The webhook endpoint `POST /api/webhooks/resend` requires a Resend webhook configured with the private `RESEND_WEBHOOK_SECRET` environment variable; webhook signatures are verified before delivery status is saved.
 
 ## Run the automated tests
 

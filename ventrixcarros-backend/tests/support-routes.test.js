@@ -1,3 +1,4 @@
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
@@ -7,8 +8,7 @@ const secret = "test-only-secret-for-support-route-tests";
 process.env.JWT_SECRET = secret;
 
 const app = require("../src/app");
-const SupportTicket = require("../src/models/SupportTicket");
-const User = require("../src/models/User");
+const SupportQuery = require("../src/models/SupportQuery");
 
 let server;
 let baseUrl;
@@ -40,18 +40,22 @@ function authorization(userId = 41) {
   return { Authorization: `Bearer ${token}` };
 }
 
-function validTicket(overrides = {}) {
+function validQuery(overrides = {}) {
   return {
-    subject: "Unable to update company profile",
-    description: "The save button returns an error when I update our company profile.",
+    customer_name: "Test Customer",
+    phone_number: "9876543210",
+    email: "customer@example.com",
     company_name: "Example Company",
-    contact_email: "customer@example.com",
+    category: "General Enquiry",
+    subject: "Unable to update company profile",
+    description:
+      "The save button returns an error when I update our company profile.",
     priority: "medium",
     ...overrides,
   };
 }
 
-async function submitTicket({ headers = {}, body } = {}) {
+async function submitQuery({ headers = {}, body } = {}) {
   return fetch(`${baseUrl}/api/support`, {
     method: "POST",
     headers: {
@@ -62,34 +66,52 @@ async function submitTicket({ headers = {}, body } = {}) {
   });
 }
 
-test("support submission rejects unauthenticated requests", async () => {
-  const response = await submitTicket({ body: validTicket() });
+test("support submission allows unauthenticated public enquiries", async (t) => {
+  let savedQuery;
+
+  replace(
+    SupportQuery,
+    "create",
+    async (values) => {
+      savedQuery = values;
+      return {
+        id: 1,
+        ...values,
+        save: async function () {},
+      };
+    },
+    t
+  );
+
+  const response = await submitQuery({ body: validQuery() });
   const data = await response.json();
 
-  assert.equal(response.status, 401);
-  assert.equal(data.success, false);
+  assert.equal(response.status, 201);
+  assert.equal(data.success, true);
+  assert.equal(data.message, "Your customer support query has been submitted successfully.");
+  assert.equal(data.ticket_number, `VC-${new Date().getFullYear()}-000001`);
+  assert.equal(savedQuery.user_id, null);
 });
 
 test("support submission rejects invalid input before database access", async (t) => {
-  let userLookups = 0;
-  let ticketCreates = 0;
+  let queryCreates = 0;
 
-  replace(User, "findByPk", async () => {
-    userLookups += 1;
-    return { id: 41, email: "customer@example.com" };
-  }, t);
-  replace(SupportTicket, "create", async () => {
-    ticketCreates += 1;
-    return { id: 1 };
-  }, t);
+  replace(
+    SupportQuery,
+    "create",
+    async () => {
+      queryCreates += 1;
+      return {};
+    },
+    t
+  );
 
-  const response = await submitTicket({
-    headers: authorization(),
-    body: validTicket({
+  const response = await submitQuery({
+    body: validQuery({
       subject: " ",
       description: "short",
       company_name: "x".repeat(151),
-      contact_email: "not-an-email",
+      email: "not-an-email",
       priority: "urgent",
     }),
   });
@@ -98,47 +120,48 @@ test("support submission rejects invalid input before database access", async (t
   assert.equal(response.status, 400);
   assert.equal(data.success, false);
   assert.ok(Array.isArray(data.errors));
-  assert.equal(userLookups, 0);
-  assert.equal(ticketCreates, 0);
+  assert.equal(queryCreates, 0);
 });
 
-test("authenticated support submission stores the verified account email and returns its ticket ID", async (t) => {
-  let savedTicket;
-  replace(User, "findByPk", async (id, options) => {
-    assert.equal(id, 41);
-    assert.deepEqual(options, { attributes: ["id", "email"] });
-    return { id: 41, email: "verified@example.com" };
-  }, t);
-  replace(SupportTicket, "create", async (values) => {
-    savedTicket = values;
-    return { id: 73, ...values };
-  }, t);
+test("authenticated support submission associates the logged-in account", async (t) => {
+  let savedQuery;
 
-  const response = await submitTicket({
+  replace(
+    SupportQuery,
+    "create",
+    async (values) => {
+      savedQuery = values;
+      return {
+        id: 73,
+        ...values,
+        save: async function () {},
+      };
+    },
+    t
+  );
+
+  const response = await submitQuery({
     headers: authorization(),
-    body: validTicket({
-      contact_email: "forged@example.com",
-      user_id: 999,
-    }),
+    body: validQuery({ user_id: 999 }),
   });
   const data = await response.json();
 
   assert.equal(response.status, 201);
   assert.equal(data.success, true);
-  assert.equal(data.message, "Support ticket created.");
-  assert.equal(data.ticket.id, 73);
-  assert.equal(savedTicket.contact_email, "verified@example.com");
-  assert.equal(Object.hasOwn(savedTicket, "user_id"), false);
+  assert.equal(data.ticket_number, `VC-${new Date().getFullYear()}-000073`);
+  assert.equal(savedQuery.user_id, 41);
+  assert.equal(savedQuery.email, "customer@example.com");
 });
 
 test("support submission reports database errors through the API error handler", async (t) => {
-  replace(User, "findByPk", async () => ({
-    id: 41,
-    email: "verified@example.com",
-  }), t);
-  replace(SupportTicket, "create", async () => {
-    throw new Error("database insert failed");
-  }, t);
+  replace(
+    SupportQuery,
+    "create",
+    async () => {
+      throw new Error("database insert failed");
+    },
+    t
+  );
 
   const originalConsoleError = console.error;
   console.error = () => {};
@@ -146,10 +169,7 @@ test("support submission reports database errors through the API error handler",
     console.error = originalConsoleError;
   });
 
-  const response = await submitTicket({
-    headers: authorization(),
-    body: validTicket(),
-  });
+  const response = await submitQuery({ body: validQuery() });
   const data = await response.json();
 
   assert.equal(response.status, 500);

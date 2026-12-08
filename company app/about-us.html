@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050a30" />
+  <title>About Us | VentrixCarros</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --deep-navy: #050a30;
+      --electric-blue: #2c83f8;
+      --light-blue: #e0e4f5;
+      --muted: #5b6b85;
+      --white: #ffffff;
+      --background: #f7f9ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow-x: hidden;
+      color: var(--deep-navy);
+      background:
+        radial-gradient(900px 600px at 50% -20%, rgba(44, 131, 248, 0.10), transparent 70%),
+        var(--background);
+      font-family: "Inter", sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1200px, 100% - 40px);
+      margin-inline: auto;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--light-blue);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 0;
+    }
+
+    .brand {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 10px;
+      color: var(--deep-navy);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .brand-logo {
+      display: block;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      object-position: center;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      padding: 9px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 5px;
+      border: 1px solid var(--light-blue);
+      border-radius: 10px;
+      background: var(--white);
+      cursor: pointer;
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 21px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--deep-navy);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .menu-toggle[aria-expanded="true"] span:first-child {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle[aria-expanded="true"] span:last-child {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a[aria-current="page"] {
+      color: var(--electric-blue);
+    }
+
+    main {
+      display: grid;
+      align-items: center;
+      padding: 72px 0;
+    }
+
+    .about-card {
+      width: min(820px, 100%);
+      margin-inline: auto;
+      padding: clamp(30px, 7vw, 72px);
+      border: 1px solid rgba(224, 228, 245, 0.9);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 70px rgba(5, 10, 48, 0.08);
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: var(--electric-blue);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin-bottom: 18px;
+      font-size: clamp(34px, 6vw, 54px);
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+
+    .intro {
+      max-width: 580px;
+      margin: 0 auto 34px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .content-placeholder {
+      padding: 24px;
+      border: 1px dashed #b9c9e8;
+      border-radius: 16px;
+      background: #f7f9ff;
+      color: var(--muted);
+    }
+
+    .content-placeholder h2 {
+      margin-bottom: 8px;
+      color: var(--deep-navy);
+      font-size: 18px;
+    }
+
+    .footer {
+      padding: 24px 0;
+      border-top: 1px solid var(--light-blue);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1000px) {
+      .menu-toggle {
+        display: flex;
+      }
+
+      .nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 101;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 12px 20px 18px;
+        border: 1px solid var(--light-blue);
+        border-top: 0;
+        border-radius: 0 0 16px 16px;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 14px 28px rgba(5, 10, 48, 0.12);
+      }
+
+      .nav.active {
+        display: flex;
+      }
+
+      .nav a {
+        display: block;
+        padding: 12px 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .brand {
+        gap: 8px;
+        font-size: 18px;
+      }
+
+      .brand-logo {
+        flex-basis: 38px;
+        width: 38px;
+        height: 38px;
+      }
+
+      main {
+        padding: 48px 0;
+      }
+
+      .intro {
+        font-size: 16px;
+      }
+
+      .content-placeholder {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#home" aria-label="VentrixCarros home">
+        <img src="./ventrix-logo-mark.png" alt="" class="brand-logo" />
+        <span>VentrixCarros</span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav" id="primaryNav" aria-label="Main navigation">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#workflow">How It Works</a>
+        <a href="index.html#application">Application</a>
+        <a href="about-us.html" aria-current="page">About Us</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="login.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="about-card" aria-labelledby="aboutTitle">
+        <span class="eyebrow">About Us</span>
+        <h1 id="aboutTitle">About VentrixCarros</h1>
+        <p class="intro">
+          This page is reserved for the company introduction.
+        </p>
+        <div class="content-placeholder">
+          <h2>Company information</h2>
+          <p>About Us content will be added here after it is provided by the manager.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 VentrixCarros. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const menuToggle = document.getElementById("menuToggle");
+      const primaryNav = document.getElementById("primaryNav");
+
+      function closeMobileNav() {
+        primaryNav.classList.remove("active");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+      }
+
+      menuToggle.addEventListener("click", () => {
+        const isOpen = primaryNav.classList.toggle("active");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+          "aria-label",
+          isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+      });
+
+      primaryNav.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", closeMobileNav);
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          primaryNav.classList.contains("active") &&
+          !primaryNav.contains(event.target) &&
+          !menuToggle.contains(event.target)
+        ) {
+          closeMobileNav();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 1000) closeMobileNav();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMobileNav();
+      });
+    });
+  </script>
+</body>
+</html>

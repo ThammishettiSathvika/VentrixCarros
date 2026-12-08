@@ -227,36 +227,6 @@
       font-size: 20px;
     }
 
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      max-width: 420px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 11px 16px 11px 38px;
-      color: var(--deep-navy);
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      outline: none;
-      font-size: 14px;
-    }
-
-    .search-input:focus {
-      border-color: var(--electric-blue);
-      box-shadow: 0 0 0 4px rgba(44, 131, 248, 0.12);
-    }
-
-    .search-icon {
-      position: absolute;
-      top: 50%;
-      left: 13px;
-      color: var(--muted);
-      transform: translateY(-50%);
-    }
-
     .nav-right {
       display: flex;
       align-items: center;
@@ -849,12 +819,6 @@
         flex-wrap: wrap;
       }
 
-      .search-wrap {
-        order: 3;
-        width: 100%;
-        max-width: none;
-      }
-
       .stats-grid {
         grid-template-columns: 1fr;
       }
@@ -864,7 +828,13 @@
       }
     }
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 
 <body>
@@ -1041,16 +1011,6 @@
           <div class="page-title">Applications</div>
         </div>
 
-        <div class="search-wrap">
-          <span class="search-icon">🔎</span>
-          <input
-            id="applicationSearch"
-            class="search-input"
-            type="search"
-            placeholder="Search by candidate, role, or job..."
-          />
-        </div>
-
         <div class="nav-right">
   <button class="icon-btn" id="notificationButton" title="Notifications">🔔</button>
 
@@ -1131,15 +1091,6 @@
             </p>
           </div>
 
-          <div class="head-actions">
-            <a href="jobs.html" class="btn btn-primary">
-              ➕ Post a job
-            </a>
-
-            <button id="exportButton" class="btn btn-outline">
-              ⬇ Export list
-            </button>
-          </div>
         </section>
 
         <section class="stats-grid">
@@ -1239,7 +1190,6 @@
     const token = localStorage.getItem("ventrixcarrosToken");
     const applicationRows = document.getElementById("applicationRows");
     const emptyState = document.getElementById("emptyState");
-    const searchInput = document.getElementById("applicationSearch");
     const jobFilter = document.getElementById("jobFilter");
     const statusFilter = document.getElementById("statusFilter");
     const scoreFilter = document.getElementById("scoreFilter");
@@ -1305,18 +1255,16 @@
     }
 
     function applyFilters() {
-      const searchTerm = searchInput.value.toLowerCase().trim();
       const selectedJob = jobFilter.value;
       const selectedStatus = statusFilter.value;
       const selectedScore = scoreFilter.value;
       let visibleCount = 0;
 
       document.querySelectorAll(".application-row").forEach((row) => {
-        const matchesSearch = row.textContent.toLowerCase().includes(searchTerm);
         const matchesJob = !selectedJob || row.dataset.job === selectedJob;
         const matchesStatus = !selectedStatus || row.dataset.status === selectedStatus;
         const matchesScore = !selectedScore || row.dataset.score === selectedScore;
-        const visible = matchesSearch && matchesJob && matchesStatus && matchesScore;
+        const visible = matchesJob && matchesStatus && matchesScore;
         row.style.display = visible ? "" : "none";
         if (visible) visibleCount += 1;
       });
@@ -1438,81 +1386,15 @@
       if (row && row.dataset.candidate) window.location.href = `candidate-detail.html?id=${encodeURIComponent(row.dataset.candidate)}`;
     });
 
-    searchInput.addEventListener("input", applyFilters);
     jobFilter.addEventListener("change", applyFilters);
     statusFilter.addEventListener("change", applyFilters);
     scoreFilter.addEventListener("change", applyFilters);
     resetFilters.addEventListener("click", () => {
-      searchInput.value = "";
       jobFilter.value = "";
       statusFilter.value = "";
       scoreFilter.value = "";
       applyFilters();
     });
-
-    function csvCell(value) {
-  let text = String(value ?? "");
-
-  // Prevent spreadsheet formulas from running when the CSV is opened.
-  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) {
-    text = "'" + text;
-  }
-
-  return `"${text.replace(/"/g, '""')}"`;
-}
-
-document.getElementById("exportButton").addEventListener("click", () => {
-  const visibleRows = [
-    ...document.querySelectorAll(".application-row"),
-  ].filter((row) => row.style.display !== "none");
-
-  if (!visibleRows.length) {
-    alert("There are no visible applications to export.");
-    return;
-  }
-
-  const csvRows = [
-    ["Candidate", "Email", "Job", "AI score", "Status", "Applied on"],
-  ];
-
-  visibleRows.forEach((row) => {
-    const button = row.querySelector("[data-update-application]");
-    const application = applications.find(
-      (item) => String(item.id) === button?.dataset.updateApplication
-    );
-
-    if (!application) return;
-
-    const candidate = application.candidate || {};
-    const job = application.job || {};
-
-    csvRows.push([
-      candidate.name,
-      candidate.email,
-      job.title,
-      application.ai_score,
-      application.status,
-      formatDate(application.created_at),
-    ]);
-  });
-
-  const csv =
-    "\uFEFF" +
-    csvRows.map((row) => row.map(csvCell).join(",")).join("\r\n");
-
-  const blobUrl = URL.createObjectURL(
-    new Blob([csv], { type: "text/csv;charset=utf-8" })
-  );
-
-  const link = document.createElement("a");
-  link.href = blobUrl;
-  link.download = "ventrixcarros-applications.csv";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-});
 
     document.querySelectorAll(".nav-item").forEach((item) => {
       if (item.getAttribute("href") === (window.location.pathname.split("/").pop() || "applications.html")) item.classList.add("active");

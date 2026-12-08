@@ -7,6 +7,8 @@ process.env.RAZORPAY_KEY_SECRET = "test_secret_for_unit_tests";
 const User = require("../src/models/User");
 const Application = require("../src/models/Application");
 const Payment = require("../src/models/Payment");
+const sequelize = require("../src/config/database");
+const { Op } = require("sequelize");
 const applicationService = require("../src/services/applicationService");
 const paymentService = require("../src/services/paymentService");
 
@@ -30,15 +32,35 @@ test("application status updates look up records within the recruiter's company"
   replace(User, "findByPk", async () => ({ id: 4, role: "recruiter", company_id: 20 }), t);
   let query;
   let saved;
-  replace(Application, "findOne", async (options) => {
+  const application = {
+    id: 12,
+    job_id: 5,
+    candidate_id: 8,
+    company_id: 20,
+    screening_details: {},
+    update: async (values) => {
+      saved = values;
+      Object.assign(application, values);
+      return application;
+    },
+  };
+  replace(Application, "findAll", async (options) => {
     query = options;
-    return { update: async (values) => { saved = values; } };
+    return [application];
   }, t);
+  replace(sequelize, "transaction", async (callback) =>
+    callback({ LOCK: { UPDATE: "UPDATE" } }), t);
 
   await applicationService.updateApplicationStatus(4, 12, "reviewing", "  Check skills  ");
 
-  assert.deepEqual(query.where, { id: 12, company_id: 20 });
-  assert.deepEqual(saved, { status: "reviewing", notes: "Check skills" });
+  assert.deepEqual(query.where.id[Op.in], [12]);
+  assert.equal(query.where.company_id, 20);
+  assert.equal(saved.status, "reviewing");
+  assert.equal(saved.notes, "Check skills");
+  assert.equal(
+    saved.screening_details.reviewerDecisions[0].recruiterId,
+    4
+  );
 });
 
 test("payment verification rejects an invalid signature before contacting Razorpay", async (t) => {

@@ -113,6 +113,10 @@
       box-shadow: 0 10px 28px rgba(44, 131, 248, 0.3);
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     .back-btn,
     .btn {
       display: inline-flex;
@@ -279,6 +283,86 @@
       font-size: 12px;
     }
 
+    .rejection-workflow-status {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .rejection-workflow-actions,
+    .rejection-email-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .rejection-email-dialog {
+      width: min(620px, calc(100% - 32px));
+      max-height: min(90vh, 760px);
+      padding: 22px;
+      margin: auto;
+      color: var(--deep-navy);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .rejection-email-dialog::backdrop {
+      background: rgba(5, 10, 48, 0.58);
+    }
+
+    .rejection-email-dialog form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .rejection-email-dialog h2 {
+      font-family: "Sora", sans-serif;
+      font-size: 20px;
+    }
+
+    .rejection-email-dialog label,
+    .rejection-email-recipient-label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .rejection-email-recipient,
+    .rejection-email-dialog input,
+    .rejection-email-dialog textarea {
+      width: 100%;
+      padding: 10px 12px;
+      color: var(--deep-navy);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .rejection-email-dialog textarea {
+      min-height: 200px;
+      resize: vertical;
+    }
+
+    .rejection-email-dialog-message {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .rejection-email-dialog .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+
     /* AI score */
     .score-box {
       display: grid;
@@ -299,7 +383,7 @@
       border-radius: 50%;
       background:
         radial-gradient(circle at center, var(--white) 57%, transparent 58%),
-        conic-gradient(var(--electric-blue) 92%, var(--light-blue) 0);
+        conic-gradient(var(--light-blue) 100%, var(--light-blue) 0);
     }
 
     .score-number {
@@ -552,7 +636,13 @@
       }
     }
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 
 <body>
@@ -571,22 +661,24 @@
 
   <main class="page-wrap">
     <div class="container">
+      <p id="pageStatus" role="status" aria-live="polite">Loading candidate details…</p>
+      <div id="candidateContent" hidden>
       <!-- Profile header -->
       <section class="profile-header reveal-up">
         <div class="profile-summary">
-          <div class="large-avatar" id="largeAvatar">RS</div>
+          <div class="large-avatar" id="largeAvatar">…</div>
 
           <div>
             <h1 class="profile-name" id="profileName">
-              Rahul Sharma
+              Loading candidate…
             </h1>
 
             <p class="profile-meta" id="profileRole">
-              Frontend Developer · 3 years experience · Remote
+              Loading application details…
             </p>
 
             <p class="profile-meta" id="profileEmail">
-              rahul.sharma@example.com
+              Loading contact details…
             </p>
           </div>
         </div>
@@ -618,38 +710,22 @@
                 </p>
               </div>
 
-              <span class="tag">● AI analyzed</span>
+              <span class="tag" id="aiAnalysisStatus">Loading screening data…</span>
             </div>
 
             <div class="score-box">
               <div class="score-circle">
-                <div class="score-number" id="scoreNumber">92%</div>
+                <div class="score-number" id="scoreNumber">—</div>
               </div>
 
               <div class="score-copy">
-                <strong>Excellent candidate match</strong>
+                <strong>Loading screening information…</strong>
 
                 <span>
-                  This candidate’s experience and technical skills strongly align
-                  with the role requirements.
+                  Candidate-specific screening results will appear after the authenticated application loads.
                 </span>
 
-                <div class="score-points">
-                  <div class="score-point">
-                    <span class="check">✔</span>
-                    Strong technical experience
-                  </div>
-
-                  <div class="score-point">
-                    <span class="check">✔</span>
-                    Meets the required experience level
-                  </div>
-
-                  <div class="score-point">
-                    <span class="check">✔</span>
-                    Relevant product development background
-                  </div>
-                </div>
+                <div class="score-points"></div>
               </div>
             </div>
           </section>
@@ -657,11 +733,12 @@
           <section class="panel reveal-up" id="screeningResultPanel" hidden>
             <div class="panel-head">
               <div>
-                <h2 class="panel-title">Automated screening result</h2>
+                <h2 class="panel-title">AI screening recommendation</h2>
                 <p class="panel-sub">Evidence-based assessment for this application and job</p>
               </div>
               <span class="tag" id="aiDecisionBadge">REVIEW REQUIRED</span>
             </div>
+            <p><strong>Evidence completeness:</strong> <span id="aiEvidenceCompleteness">Not available</span></p>
             <p><strong>Reason:</strong> <span id="aiDecisionReason">Not available</span></p>
             <p><strong>Experience match:</strong> <span id="aiExperienceMatch">Not available</span></p>
             <p><strong>Screening summary:</strong> <span id="aiScreeningSummary">Not available</span></p>
@@ -672,6 +749,34 @@
             <p><strong>Strengths:</strong> <span id="aiStrengths">None listed</span></p>
             <p><strong>Weaknesses:</strong> <span id="aiWeaknesses">None listed</span></p>
             <p><strong>Shortlist email:</strong> <span id="aiEmailStatus">Not applicable</span></p>
+          </section>
+
+          <section class="panel reveal-up delay-2" id="rejectionWorkflowPanel" hidden>
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Recruiter rejection review</h2>
+                <p class="panel-sub">AI recommendations are advisory; rejection and email sending require your approval.</p>
+              </div>
+            </div>
+            <p id="rejectionApprovalStatus" class="rejection-workflow-status"></p>
+            <p id="rejectionEmailStatus" class="rejection-workflow-status" role="status" aria-live="polite">
+              No rejection email queued.
+            </p>
+            <p id="rejectionEmailReason" class="rejection-workflow-status" hidden></p>
+            <div class="rejection-workflow-actions">
+              <button type="button" class="btn btn-danger" id="approveRejectionButton" hidden>
+                Approve rejection and prepare email
+              </button>
+              <button type="button" class="btn btn-outline" id="generateRejectionDraftButton" hidden>
+                Generate editable email preview
+              </button>
+              <button type="button" class="btn btn-outline" id="retryRejectionEmailButton" hidden>
+                Retry failed delivery
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshRejectionEmailStatusButton" hidden>
+                Refresh email status
+              </button>
+            </div>
           </section>
 
           <section class="panel reveal-up delay-2">
@@ -686,37 +791,37 @@
               <div class="detail-item">
                 <div class="detail-label">Applied for</div>
                 <div class="detail-value" id="detailRole">
-                  Frontend Developer
+                  Loading…
                 </div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Application date</div>
-                <div class="detail-value">October 2, 2026</div>
+                <div class="detail-value">Loading…</div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Experience</div>
                 <div class="detail-value" id="detailExperience">
-                  3 years
+                  Loading…
                 </div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Location</div>
                 <div class="detail-value" id="detailLocation">
-                  Remote
+                  Loading…
                 </div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Expected salary</div>
-                <div class="detail-value">₹12–15 LPA</div>
+                <div class="detail-value">Loading…</div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Availability</div>
-                <div class="detail-value">30 days notice</div>
+                <div class="detail-value">Loading…</div>
               </div>
             </div>
           </section>
@@ -735,14 +840,7 @@
               </button>
             </div>
 
-            <div class="tag-list" id="skillsList">
-              <span class="tag">React</span>
-              <span class="tag">TypeScript</span>
-              <span class="tag">JavaScript</span>
-              <span class="tag">Next.js</span>
-              <span class="tag">HTML/CSS</span>
-              <span class="tag">Git</span>
-            </div>
+            <div class="tag-list" id="skillsList">Loading skills…</div>
           </section>
 
           <section class="panel reveal-up delay-3">
@@ -753,45 +851,7 @@
               </div>
             </div>
 
-            <div class="timeline">
-              <div class="timeline-item">
-                <div class="timeline-dot">1</div>
-
-                <div>
-                  <div class="timeline-title">
-                    Frontend Developer · TechNest
-                  </div>
-
-                  <div class="timeline-meta">
-                    2023 – Present · Bengaluru
-                  </div>
-
-                  <div class="timeline-copy">
-                    Built customer-facing React applications and improved
-                    performance across key product flows.
-                  </div>
-                </div>
-              </div>
-
-              <div class="timeline-item">
-                <div class="timeline-dot">2</div>
-
-                <div>
-                  <div class="timeline-title">
-                    Junior Web Developer · StartupHub
-                  </div>
-
-                  <div class="timeline-meta">
-                    2021 – 2023 · Bengaluru
-                  </div>
-
-                  <div class="timeline-copy">
-                    Developed responsive interfaces and collaborated with
-                    designers and backend engineers.
-                  </div>
-                </div>
-              </div>
-            </div>
+            <div class="timeline">Loading experience…</div>
           </section>
         </div>
 
@@ -809,23 +869,23 @@
               <div class="detail-item">
                 <div class="detail-label">Status</div>
                 <div class="detail-value" id="detailStatus">
-                  Shortlisted
+                  Loading…
                 </div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Owner</div>
-                <div class="detail-value">Amit Verma</div>
+                <div class="detail-value">Loading…</div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Last updated</div>
-                <div class="detail-value">Today, 10:42 AM</div>
+                <div class="detail-value">Loading…</div>
               </div>
 
               <div class="detail-item">
                 <div class="detail-label">Source</div>
-                <div class="detail-value">Careers page</div>
+                <div class="detail-value">Loading…</div>
               </div>
             </div>
           </section>
@@ -842,12 +902,9 @@
               <div class="recommendation-icon">🧠</div>
 
               <div>
-                <strong>Move to technical interview</strong>
+                <strong id="recommendationTitle">Loading AI recommendation…</strong>
 
-                <span>
-                  This candidate has a strong match score. Schedule a technical
-                  interview to validate role-specific skills.
-                </span>
+                <span id="recommendationText">Recruiter review and the final hiring decision remain with the recruiter.</span>
               </div>
             </div>
 
@@ -869,14 +926,14 @@
             </div>
 
             <div class="detail-item">
-              <div class="detail-value">📄 Candidate-Resume.pdf</div>
+              <div class="detail-value" id="resumeName">Loading resume information…</div>
 
-              <div class="detail-label" style="margin-top:4px;">
-                Uploaded October 2, 2026
+              <div class="detail-label" id="resumeUploadedAt" style="margin-top:4px;">
+                Loading…
               </div>
             </div>
 
-            <button class="btn btn-outline" style="width:100%; margin-top:12px;">
+            <button class="btn btn-outline" id="resumeButton" style="width:100%; margin-top:12px;">
               👁 View resume
             </button>
           </section>
@@ -903,8 +960,35 @@
           </section>
         </aside>
       </div>
+      </div>
     </div>
   </main>
+
+  <dialog id="rejectionEmailDialog" class="rejection-email-dialog" aria-labelledby="rejectionEmailTitle">
+    <form id="rejectionEmailForm">
+      <h2 id="rejectionEmailTitle">Review rejection email</h2>
+      <p class="panel-sub">Review and edit this draft. Nothing is sent until you explicitly confirm.</p>
+      <div class="rejection-email-recipient-label">
+        Recipient
+        <div id="rejectionEmailRecipient" class="rejection-email-recipient"></div>
+      </div>
+      <label for="rejectionEmailSubject">
+        Subject
+        <input id="rejectionEmailSubject" type="text" maxlength="200" required />
+      </label>
+      <label for="rejectionEmailBody">
+        Message
+        <textarea id="rejectionEmailBody" maxlength="12000" required></textarea>
+      </label>
+      <p id="rejectionEmailDialogMessage" class="rejection-email-dialog-message" role="status" aria-live="polite"></p>
+      <div class="rejection-email-actions">
+        <button type="button" class="btn btn-outline" id="cancelRejectionEmailButton">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="sendRejectionEmailButton" disabled>
+          Send rejection email
+        </button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
   const API_BASE_URL = window.APP_CONFIG?.API_BASE_URL;
@@ -915,12 +999,10 @@
 
   let currentApplication = null;
 
-  const statusBox = document.createElement("p");
-  statusBox.setAttribute("role", "status");
-  statusBox.setAttribute("aria-live", "polite");
+  const statusBox = document.getElementById("pageStatus");
+  const candidateContent = document.getElementById("candidateContent");
   statusBox.style.cssText =
     "margin:0 auto 16px;padding:12px 16px;border-radius:12px;background:#e0e4f5;color:#050a30;";
-  document.querySelector(".container").prepend(statusBox);
 
   function showMessage(message) {
     statusBox.textContent = message;
@@ -964,6 +1046,15 @@
     });
   }
 
+  function renderApplicationStatus(application) {
+    const status = String(application.status || "submitted")
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+    document.getElementById("detailStatus").textContent = status;
+    setDetailValue("Last updated", formatDate(application.updated_at));
+  }
+
   function formatDate(value) {
     if (!value) return "Not available";
 
@@ -987,6 +1078,283 @@
       .toUpperCase();
   }
 
+  function rejectionEmailStatusLabel(emailEvent) {
+    if (!emailEvent) return "No rejection email queued.";
+
+    if (emailEvent.status === "queued" || emailEvent.status === "sending") {
+      return "Pending";
+    }
+    if (emailEvent.status === "sent") {
+      if (["failed", "bounced", "complained"].includes(emailEvent.deliveryStatus)) {
+        return `Failed — delivery ${emailEvent.deliveryStatus}.`;
+      }
+      return emailEvent.deliveryStatus === "delivered"
+        ? "Sent — delivery confirmed."
+        : "Sent — accepted by the email provider; delivery confirmation is pending.";
+    }
+    if (emailEvent.status === "failed") return "Failed";
+    if (emailEvent.status === "blocked") return "Blocked";
+    return `Email status: ${emailEvent.status}`;
+  }
+
+  function rejectionEmailEventFor(application) {
+    return application?.screening_details?.emailNotifications?.rejected || null;
+  }
+
+  function updateRejectionWorkflow(application) {
+    const details = application.screening_details || {};
+    const emailEvent = rejectionEmailEventFor(application);
+    const isRejected = application.status === "rejected";
+    const hasRejectionRecommendation =
+      String(details.decision || "").trim().toUpperCase() === "REJECTED";
+    const panel = document.getElementById("rejectionWorkflowPanel");
+    const approvalStatus = document.getElementById("rejectionApprovalStatus");
+    const status = document.getElementById("rejectionEmailStatus");
+    const reason = document.getElementById("rejectionEmailReason");
+    const approveButton = document.getElementById("approveRejectionButton");
+    const draftButton = document.getElementById("generateRejectionDraftButton");
+    const retryButton = document.getElementById("retryRejectionEmailButton");
+    const refreshButton = document.getElementById("refreshRejectionEmailStatusButton");
+    const eventStatus = emailEvent?.status;
+    const retryAllowed =
+      eventStatus === "failed" &&
+      (emailEvent.retryable === true || emailEvent.retryable === 1) &&
+      !emailEvent.providerMessageId;
+
+    panel.hidden = !hasRejectionRecommendation && !isRejected && !emailEvent;
+    approvalStatus.textContent = isRejected
+      ? "Recruiter decision: Rejected."
+      : `Current recruiter decision: ${String(application.status || "submitted").replaceAll("_", " ")}.`;
+    status.textContent = rejectionEmailStatusLabel(emailEvent);
+    reason.textContent = emailEvent?.reason || "";
+    reason.hidden = !emailEvent?.reason;
+    approveButton.hidden = isRejected || Boolean(emailEvent);
+    draftButton.hidden =
+      !isRejected ||
+      ["queued", "sending", "sent", "failed"].includes(eventStatus);
+    retryButton.hidden = !retryAllowed;
+    refreshButton.hidden = !emailEvent;
+  }
+
+  function saveRejectionEmailEvent(application, emailEvent) {
+    const screeningDetails =
+      application.screening_details &&
+      typeof application.screening_details === "object" &&
+      !Array.isArray(application.screening_details)
+        ? application.screening_details
+        : {};
+    application.screening_details = {
+      ...screeningDetails,
+      emailNotifications: {
+        ...(screeningDetails.emailNotifications || {}),
+        rejected: emailEvent,
+      },
+    };
+    updateRejectionWorkflow(application);
+  }
+
+  async function generateRejectionEmailDraft() {
+    if (!currentApplication || currentApplication.status !== "rejected") {
+      showMessage("A recruiter must approve the rejection before preparing an email.");
+      return;
+    }
+
+    const button = document.getElementById("generateRejectionDraftButton");
+    const sendButton = document.getElementById("sendRejectionEmailButton");
+    const dialogMessage = document.getElementById("rejectionEmailDialogMessage");
+    button.disabled = true;
+    showMessage("Generating a personalized rejection email preview…");
+
+    try {
+      const data = await apiRequest(
+        `/applications/${encodeURIComponent(currentApplication.id)}/rejection-email/draft`,
+        { method: "POST" }
+      );
+      const draft = data.draft;
+      if (
+        !draft ||
+        typeof draft.recipientEmail !== "string" ||
+        typeof draft.subject !== "string" ||
+        typeof draft.body !== "string"
+      ) {
+        throw new Error("The server did not return a complete rejection email draft.");
+      }
+
+      document.getElementById("rejectionEmailRecipient").textContent =
+        draft.recipientEmail;
+      document.getElementById("rejectionEmailSubject").value = draft.subject;
+      document.getElementById("rejectionEmailBody").value = draft.body;
+      dialogMessage.textContent = "";
+      sendButton.disabled = false;
+      document.getElementById("rejectionEmailDialog").showModal();
+      showMessage("");
+    } catch (error) {
+      showMessage(error.message || "Could not generate the rejection email preview.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function approveRejection() {
+    if (!currentApplication || currentApplication.status === "rejected") return;
+    const confirmed = window.confirm(
+      "Approve the recruiter decision to reject this application? This will not send an email."
+    );
+    if (!confirmed) return;
+
+    const button = document.getElementById("approveRejectionButton");
+    button.disabled = true;
+    button.textContent = "Saving recruiter decision…";
+
+    try {
+      const data = await apiRequest(
+        `/applications/${encodeURIComponent(currentApplication.id)}/status`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status: "rejected" }),
+        }
+      );
+      if (data.application?.status !== "rejected") {
+        throw new Error("The server did not confirm the recruiter rejection decision.");
+      }
+
+      currentApplication = { ...currentApplication, ...data.application };
+      renderApplicationStatus(currentApplication);
+      updateRejectionWorkflow(currentApplication);
+      showMessage("Recruiter rejection recorded. Preparing the editable email preview.");
+      await generateRejectionEmailDraft();
+    } catch (error) {
+      showMessage(error.message || "Could not record the recruiter rejection.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Approve rejection and prepare email";
+      button.hidden =
+        currentApplication?.status === "rejected" ||
+        Boolean(rejectionEmailEventFor(currentApplication));
+    }
+  }
+
+  async function sendRejectionEmail(event) {
+    event.preventDefault();
+    if (!currentApplication || currentApplication.status !== "rejected") {
+      showMessage("A recruiter-approved rejection is required before sending.");
+      return;
+    }
+
+    const form = document.getElementById("rejectionEmailForm");
+    if (!form.reportValidity()) return;
+
+    const recipient = document.getElementById("rejectionEmailRecipient").textContent;
+    const subject = document.getElementById("rejectionEmailSubject").value.trim();
+    const body = document.getElementById("rejectionEmailBody").value.trim();
+    if (
+      !window.confirm(
+        `Send this rejection email to ${recipient}?\n\nSubject: ${subject}\n\n${body}`
+      )
+    ) {
+      return;
+    }
+
+    const sendButton = document.getElementById("sendRejectionEmailButton");
+    const dialogMessage = document.getElementById("rejectionEmailDialogMessage");
+    sendButton.disabled = true;
+    dialogMessage.textContent = "Queueing the recruiter-approved email…";
+
+    try {
+      const data = await apiRequest(
+        `/applications/${encodeURIComponent(currentApplication.id)}/rejection-email/send`,
+        {
+          method: "POST",
+          body: JSON.stringify({ subject, body }),
+        }
+      );
+      if (!data.emailEvent || typeof data.emailEvent.status !== "string") {
+        throw new Error("The server did not return an email delivery status.");
+      }
+
+      saveRejectionEmailEvent(currentApplication, data.emailEvent);
+      document.getElementById("rejectionEmailDialog").close();
+      dialogMessage.textContent = "";
+      showMessage(
+        `Rejection email status: ${rejectionEmailStatusLabel(data.emailEvent)}`
+      );
+    } catch (error) {
+      dialogMessage.textContent =
+        error.message || "Could not queue the rejection email.";
+    } finally {
+      sendButton.disabled = false;
+    }
+  }
+
+  async function refreshRejectionEmailStatus() {
+    if (!currentApplication) return;
+    const button = document.getElementById("refreshRejectionEmailStatusButton");
+    button.disabled = true;
+
+    try {
+      const data = await apiRequest("/applications");
+      const applications = Array.isArray(data.applications) ? data.applications : [];
+      const latestApplication = applications.find(
+        (application) => Number(application.id) === Number(currentApplication.id)
+      );
+      if (!latestApplication) {
+        throw new Error("The application is no longer available to your company.");
+      }
+
+      currentApplication = latestApplication;
+      updateRejectionWorkflow(currentApplication);
+      showMessage(
+        `Rejection email status: ${rejectionEmailStatusLabel(
+          rejectionEmailEventFor(currentApplication)
+        )}`
+      );
+    } catch (error) {
+      showMessage(error.message || "Could not refresh the rejection email status.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function retryRejectionEmail() {
+    const emailEvent = rejectionEmailEventFor(currentApplication);
+    if (
+      !emailEvent?.id ||
+      emailEvent.status !== "failed" ||
+      !emailEvent.retryable ||
+      emailEvent.providerMessageId
+    ) {
+      showMessage("This rejection email is not eligible for retry.");
+      return;
+    }
+    if (
+      !window.confirm(
+        "Queue a retry for this failed email? The existing email event and provider idempotency key will be reused."
+      )
+    ) {
+      return;
+    }
+
+    const button = document.getElementById("retryRejectionEmailButton");
+    button.disabled = true;
+    try {
+      const data = await apiRequest(
+        `/applications/email-events/${encodeURIComponent(emailEvent.id)}/retry`,
+        { method: "POST" }
+      );
+      if (!data.emailEvent || typeof data.emailEvent.status !== "string") {
+        throw new Error("The server did not return an email delivery status.");
+      }
+      saveRejectionEmailEvent(currentApplication, data.emailEvent);
+      showMessage(
+        `Rejection email status: ${rejectionEmailStatusLabel(data.emailEvent)}`
+      );
+    } catch (error) {
+      showMessage(error.message || "Could not queue the rejection email retry.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function renderSkills(skills) {
     const list = document.getElementById("skillsList");
     list.replaceChildren();
@@ -1008,6 +1376,12 @@
     });
   }
 
+  function formatList(value, separator = ", ") {
+    return Array.isArray(value)
+      ? value.filter((item) => typeof item === "string" && item.trim()).join(separator) || "None listed"
+      : "None listed";
+  }
+
   function renderApplication(application) {
     const candidate = application.candidate || {};
     const job = application.job || {};
@@ -1015,11 +1389,11 @@
     const experience = candidate.experience || "Not provided";
     const location = candidate.location || "Not provided";
     const score = Number(application.ai_score);
-    const hasScore = Number.isFinite(score);
-    const status = String(application.status || "submitted")
-      .replaceAll("_", " ")
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-
+    const hasScore =
+      application.ai_score !== null &&
+      application.ai_score !== undefined &&
+      application.ai_score !== "" &&
+      Number.isFinite(score);
     currentApplication = application;
 
     document.title = `${name} — Candidate Details`;
@@ -1033,7 +1407,6 @@
       job.title || "Not available";
     document.getElementById("detailExperience").textContent = experience;
     document.getElementById("detailLocation").textContent = location;
-    document.getElementById("detailStatus").textContent = status;
 
     document.getElementById("scoreNumber").textContent = hasScore
       ? `${score}%`
@@ -1048,19 +1421,32 @@
       ? "AI screening score"
       : "No AI score available";
 
+    const screeningDetails = application.screening_details || {};
+    document.getElementById("aiAnalysisStatus").textContent =
+      screeningDetails.decision
+        ? "AI recommendation recorded"
+        : hasScore
+          ? "AI score available"
+          : "Not screened";
+
     document.querySelector(".score-copy > span").textContent = hasScore
       ? application.screening_details?.decision
-        ? `AI decision: ${application.screening_details.decision}. See the job-specific evidence and criteria below.`
-        : "No automated decision is recorded for this score. Review the candidate’s application and qualifications."
+        ? `AI recommendation: ${application.screening_details.decision}. This is advisory; the recruiter makes the final decision.`
+        : "This score is advisory. No AI recommendation or final decision is recorded."
       : "No score has been saved for this application.";
 
     document.querySelector(".score-points").replaceChildren();
-    const screeningDetails = application.screening_details || {};
     const screeningResultPanel = document.getElementById("screeningResultPanel");
-    if (screeningDetails.decision) {
+    if (screeningDetails.decision || hasScore) {
       screeningResultPanel.hidden = false;
       document.getElementById("aiDecisionBadge").textContent =
-        screeningDetails.decision;
+        screeningDetails.decision || "No recommendation recorded";
+      document.getElementById("aiEvidenceCompleteness").textContent =
+        typeof screeningDetails.evidenceComplete === "boolean"
+          ? screeningDetails.evidenceComplete
+            ? "Complete"
+            : "Incomplete"
+          : "Not available";
       document.getElementById("aiDecisionReason").textContent =
         screeningDetails.decisionReason || "Not available";
       document.getElementById("aiExperienceMatch").textContent =
@@ -1068,40 +1454,34 @@
       document.getElementById("aiScreeningSummary").textContent =
         screeningDetails.summary || screeningDetails.feedback || "Not available";
       document.getElementById("aiMatchedSkills").textContent =
-        (screeningDetails.matchedSkills || []).join(", ") || "None listed";
+        formatList(screeningDetails.matchedSkills);
       document.getElementById("aiMissingSkills").textContent =
-        (screeningDetails.missingSkills || []).join(", ") || "None listed";
+        formatList(screeningDetails.missingSkills);
       document.getElementById("aiMatchedQualifications").textContent =
-        (screeningDetails.matchedQualifications || []).join(", ") || "None listed";
+        formatList(screeningDetails.matchedQualifications);
       document.getElementById("aiMissingQualifications").textContent =
-        (screeningDetails.missingQualifications || []).join(", ") || "None listed";
+        formatList(screeningDetails.missingQualifications);
       document.getElementById("aiStrengths").textContent =
-        (screeningDetails.strengths || []).join("; ") || "None listed";
+        formatList(screeningDetails.strengths, "; ");
       document.getElementById("aiWeaknesses").textContent =
-        (screeningDetails.weaknesses || []).join("; ") || "None listed";
+        formatList(screeningDetails.weaknesses, "; ");
       document.getElementById("aiEmailStatus").textContent =
         screeningDetails.decision === "SELECTED"
           ? `${screeningDetails.emailStatus || "not sent"}${screeningDetails.emailError ? ` — ${screeningDetails.emailError}` : ""}`
           : "No email sent";
-
-      const shortlistButton = document.getElementById("shortlistButton");
-      if (screeningDetails.decision === "SELECTED") {
-        shortlistButton.disabled = true;
-        shortlistButton.textContent = "✓ Selected automatically";
-      } else if (screeningDetails.decision === "REJECTED") {
-        shortlistButton.disabled = true;
-        shortlistButton.textContent = "Rejected automatically";
-      } else {
-        shortlistButton.textContent = "⭐ Shortlist after review";
-      }
     } else {
       screeningResultPanel.hidden = true;
     }
 
-    if (screeningDetails.feedback || screeningDetails.matchedSkills?.length || screeningDetails.missingSkills?.length) {
+    if (
+      screeningDetails.feedback ||
+      screeningDetails.summary ||
+      screeningDetails.matchedSkills?.length ||
+      screeningDetails.missingSkills?.length
+    ) {
       const points = [
         screeningDetails.experienceMatch,
-        screeningDetails.feedback,
+        screeningDetails.summary || screeningDetails.feedback,
         ...(screeningDetails.recommendations || []),
       ].filter(Boolean);
 
@@ -1113,35 +1493,47 @@
       });
     }
 
+    const shortlistButton = document.getElementById("shortlistButton");
+    const isShortlisted = application.status === "shortlisted";
+    shortlistButton.disabled = isShortlisted;
+    shortlistButton.textContent = isShortlisted
+      ? "✓ Shortlisted"
+      : "⭐ Shortlist after recruiter review";
+
     setDetailValue("Application date", formatDate(application.created_at));
     setDetailValue("Expected salary", candidate.expected_salary);
     setDetailValue("Availability", "Not provided");
     setDetailValue("Owner", "Not available");
-    setDetailValue("Last updated", formatDate(application.updated_at));
+    renderApplicationStatus(application);
     setDetailValue("Source", "Company application");
 
     renderSkills(candidate.skills);
 
     const timeline = document.querySelector(".timeline");
-    timeline.textContent =
+    timeline.textContent = candidate.experience ||
       "Detailed work history is not available in the candidate profile.";
 
     const recommendation = document.querySelector(".recommendation");
     recommendation.querySelector("strong").textContent =
-      screeningDetails.feedback ? "AI screening feedback" : "Review the application";
-    const matchedText = (screeningDetails.matchedSkills || []).join(", ");
-    const missingText = (screeningDetails.missingSkills || []).join(", ");
+      screeningDetails.decision
+        ? `AI recommendation: ${screeningDetails.decision}`
+        : hasScore
+          ? "AI screening score available"
+          : "No AI recommendation";
     recommendation.querySelector("span").textContent =
-      screeningDetails.feedback
-        ? `${screeningDetails.feedback} Matched: ${matchedText || "None listed"}. Missing: ${missingText || "None listed"}`
-        : "Use the candidate profile and interview process to assess job-related qualifications. AI output is advisory.";
+      screeningDetails.decisionReason ||
+      screeningDetails.summary ||
+      screeningDetails.feedback ||
+      "Review the candidate’s job-related qualifications. The recruiter makes the final decision.";
 
-    const resumePanel = Array.from(document.querySelectorAll(".panel")).find(
-      (panel) => panel.querySelector(".panel-title")?.textContent.trim() === "Resume"
-    );
-    const resumeButton = resumePanel?.querySelector("button");
     const resumeUrl = candidate.resume_url;
+    const resumeButton = document.getElementById("resumeButton");
 
+    document.getElementById("resumeName").textContent = resumeUrl
+      ? "Resume linked in candidate profile"
+      : "No resume linked to candidate profile";
+    document.getElementById("resumeUploadedAt").textContent =
+      "Upload date not available";
     if (resumeButton) {
       resumeButton.disabled = !resumeUrl;
       resumeButton.textContent = resumeUrl ? "👁 View resume" : "Resume unavailable";
@@ -1152,6 +1544,7 @@
 
     const noteInput = document.getElementById("noteInput");
     noteInput.value = application.notes || "";
+    updateRejectionWorkflow(application);
   }
 
   async function loadApplication() {
@@ -1187,6 +1580,7 @@
       }
 
       renderApplication(currentApplication);
+      candidateContent.hidden = false;
       showMessage("");
     } catch (error) {
       showMessage(error.message || "Could not load candidate details.");
@@ -1260,10 +1654,6 @@
     }
   });
 
-  document.getElementById("customersupportButton").addEventListener("click", () => {
-    window.location.href = "customer-support.html";
-  });
-
   document.getElementById("interviewButton").addEventListener("click", () => {
     window.location.href = "interviews.html";
   });
@@ -1280,7 +1670,7 @@
     return;
   }
 
-  if (!window.confirm("Shortlist this candidate and send the congratulations email?")) {
+  if (!window.confirm("Shortlist this candidate? Any notification will follow the configured approval and consent workflow.")) {
     return;
   }
 
@@ -1298,13 +1688,40 @@
     currentApplication.status = "shortlisted";
     document.getElementById("detailStatus").textContent = "Shortlisted";
     button.textContent = "✓ Shortlisted";
-    showMessage(data.message || "Candidate shortlisted and congratulations email sent.");
+    showMessage(data.message || "Candidate shortlisted. Notification status is recorded with the application.");
   } catch (error) {
     button.textContent = "⭐ Shortlist";
     showMessage(error.message || "Could not add this candidate to the shortlist.");
     button.disabled = false;
   }
 });
+
+  document.getElementById("approveRejectionButton").addEventListener(
+    "click",
+    approveRejection
+  );
+  document.getElementById("generateRejectionDraftButton").addEventListener(
+    "click",
+    generateRejectionEmailDraft
+  );
+  document.getElementById("retryRejectionEmailButton").addEventListener(
+    "click",
+    retryRejectionEmail
+  );
+  document.getElementById("refreshRejectionEmailStatusButton").addEventListener(
+    "click",
+    refreshRejectionEmailStatus
+  );
+  document.getElementById("rejectionEmailForm").addEventListener(
+    "submit",
+    sendRejectionEmail
+  );
+  document.getElementById("cancelRejectionEmailButton").addEventListener(
+    "click",
+    () => {
+      document.getElementById("rejectionEmailDialog").close();
+    }
+  );
 
   loadApplication();
 </script>

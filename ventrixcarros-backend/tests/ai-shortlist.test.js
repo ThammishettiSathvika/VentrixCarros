@@ -3,18 +3,18 @@ const assert = require("node:assert/strict");
 
 const emailService = require("../src/services/emailService");
 const User = require("../src/models/User");
-const Job = require("../src/models/Job");
-const Candidate = require("../src/models/Candidate");
-const Application = require("../src/models/Application");
-const Shortlist = require("../src/models/Shortlist");
-const Company = require("../src/models/Company");
 const shortlistService = require("../src/services/shortlistService");
+const applicationWorkflowService = require("../src/services/applicationWorkflowService");
+const sequelize = require("../src/config/database");
+const Application = require("../src/models/Application");
+const ApplicationEmailEvent = require("../src/models/ApplicationEmailEvent");
+const Shortlist = require("../src/models/Shortlist");
 
-function replaceGlobalFetch(value, t) {
-  const original = global.fetch;
-  global.fetch = value;
+function replace(target, key, value, t) {
+  const original = target[key];
+  target[key] = value;
   t.after(() => {
-    global.fetch = original;
+    target[key] = original;
   });
 }
 
@@ -23,7 +23,7 @@ test("candidate shortlisted email escapes dynamic HTML values", async (t) => {
   process.env.RESEND_FROM_EMAIL = "support@example.com";
 
   let requestBody;
-  replaceGlobalFetch(async (url, options) => {
+  replace(global, "fetch", async (url, options) => {
     assert.equal(url, "https://api.resend.com/emails");
     requestBody = JSON.parse(options.body);
     return {
@@ -54,7 +54,7 @@ test("candidate shortlisted email reports Resend delivery failure", async (t) =>
   process.env.RESEND_API_KEY = "test-resend-key";
   process.env.RESEND_FROM_EMAIL = "support@example.com";
 
-  replaceGlobalFetch(async () => ({
+  replace(global, "fetch", async () => ({
     ok: false,
     status: 422,
     json: async () => ({ message: "recipient rejected" }),
@@ -71,115 +71,166 @@ test("candidate shortlisted email reports Resend delivery failure", async (t) =>
   );
 });
 
-test("repeat shortlisting does not send another email", async (t) => {
-  const replace = (target, key, value) => {
-    const original = target[key];
-    target[key] = value;
-    t.after(() => {
-      target[key] = original;
-    });
-  };
-
-  replace(User, "findByPk", async () => ({
-    id: 7,
-    role: "recruiter",
-    company_id: 12,
-  }));
-  replace(Job, "findOne", async () => ({ id: 3, title: "Engineer", company_id: 12 }));
-  replace(Candidate, "findByPk", async () => ({
-    id: 9,
-    name: "Candidate",
-    email: "candidate@example.com",
-  }));
-  replace(Application, "findOne", async () => ({
-    id: 21,
-    status: "shortlisted",
-    shortlist_email_sent_at: new Date("2026-11-28T12:00:00Z"),
-    update: async () => {},
-  }));
-  replace(Shortlist, "findOrCreate", async () => [
-    { id: 33, candidate_id: 9, job_id: 3, company_id: 12 },
-    false,
-  ]);
-  replace(Shortlist, "findOne", async () => ({
-    id: 33,
-    candidate_id: 9,
-    job_id: 3,
-    company_id: 12,
-  }));
-  replace(Company, "findByPk", async () => {
-    throw new Error("Company lookup should not be needed after successful notification");
-  });
-
-  const result = await shortlistService.addToShortlist(7, 3, 9);
-
-  assert.equal(result.emailSent, false);
-  assert.equal(result.alreadyNotified, true);
-});
-
-test("concurrent shortlisting requests send only one email", async (t) => {
-  const replace = (target, key, value) => {
-    const original = target[key];
-    target[key] = value;
-    t.after(() => {
-      target[key] = original;
-    });
-  };
-
+test("recruiter composed email uses provider idempotency and reports acceptance", async (t) => {
   process.env.RESEND_API_KEY = "test-resend-key";
   process.env.RESEND_FROM_EMAIL = "support@example.com";
-  let emailRequests = 0;
-  replaceGlobalFetch(async () => {
-    emailRequests += 1;
-    await new Promise((resolve) => setTimeout(resolve, 10));
+  let requestOptions;
+  replace(global, "fetch", async (url, options) => {
+    requestOptions = { url, options };
     return {
       ok: true,
       status: 200,
-      json: async () => ({ id: "email-once" }),
+      json: async () => ({ id: "provider-id" }),
     };
   }, t);
 
+  const result = await emailService.sendRecruiterComposedEmail({
+    email: "candidate@example.com",
+    subject: "Next steps",
+    body: "Hello <Candidate>",
+    idempotencyKey: "stable-key",
+  });
+
+  assert.equal(requestOptions.url, "https://api.resend.com/emails");
+  assert.equal(requestOptions.options.headers["Idempotency-Key"], "stable-key");
+  assert.equal(JSON.parse(requestOptions.options.body).html, "<div>Hello &lt;Candidate&gt;</div>");
+  assert.deepEqual(result, {
+    accepted: true,
+    providerMessageId: "provider-id",
+  });
+});
+
+test("recruiter approval queues one idempotent email without sending it inline", async (t) => {
+  const state = setupWorkflowMocks(t, true);
+  let fetchCalls = 0;
+  replace(global, "fetch", async () => {
+    fetchCalls += 1;
+    throw new Error("Automated email must not be sent in the approval request.");
+  }, t);
+
+  const first = await shortlistService.addToShortlist(7, 3, 9);
+  const second = await shortlistService.addToShortlist(7, 3, 9);
+
+  assert.equal(fetchCalls, 0);
+  assert.equal(state.events.size, 1);
+  assert.equal(state.application.status, "shortlisted");
+  assert.equal(state.application.screening_details.reviewerDecisions.length, 2);
+  assert.equal(state.emailEvent.status, "queued");
+  assert.equal(state.emailEvent.recipient_email, "candidate@example.com");
+  assert.equal(first.emailStatus, "queued");
+  assert.equal(second.emailStatus, "queued");
+});
+
+test("rejection approval records the recruiter decision without queueing email", async (t) => {
+  const state = setupWorkflowMocks(t, false);
+  const [result] = await applicationWorkflowService.updateApplicationDecisions(7, [
+    { applicationId: 21, status: "rejected" },
+  ]);
+
+  assert.equal(result.application.status, "rejected");
+  assert.equal(result.application.screening_details.reviewerDecisions[0].recruiterId, 7);
+  assert.equal(result.emailEvent, null);
+  assert.equal(state.events.size, 0);
+});
+
+test("manual retry requeues a failed email only for the owning company", async (t) => {
+  const state = setupWorkflowMocks(t, true);
+  await shortlistService.addToShortlist(7, 3, 9);
+  state.emailEvent.status = "failed";
+  state.emailEvent.attempt_count = 1;
+  state.emailEvent.retryable = true;
+  state.emailEvent.last_error = "Temporary provider failure";
+
+  replace(ApplicationEmailEvent, "findOne", async (options) => {
+    assert.deepEqual(options.where, { id: 55, company_id: 12 });
+    return state.emailEvent;
+  }, t);
+  const queued = await applicationWorkflowService.retryApplicationEmailEvent(7, 55);
+
+  assert.equal(queued.status, "queued");
+  assert.equal(state.emailEvent.attempt_count, 1);
+  assert.equal(state.emailEvent.last_error, null);
+});
+
+test("manual retry rejects failed events marked non-retryable", async (t) => {
+  const state = setupWorkflowMocks(t, true);
+  await shortlistService.addToShortlist(7, 3, 9);
+  state.emailEvent.status = "failed";
+  state.emailEvent.attempt_count = 1;
+  state.emailEvent.retryable = false;
+
+  replace(ApplicationEmailEvent, "findOne", async () => state.emailEvent, t);
+  await assert.rejects(
+    applicationWorkflowService.retryApplicationEmailEvent(7, 55),
+    (error) => error.status === 409 && /not eligible for retry/i.test(error.message)
+  );
+  assert.equal(state.emailEvent.status, "failed");
+});
+
+function setupWorkflowMocks(t, consent) {
   const application = {
     id: 21,
+    job_id: 3,
+    candidate_id: 9,
+    company_id: 12,
     status: "submitted",
-    shortlist_email_status: "not_sent",
-    shortlist_email_sent_at: null,
-    update: async (values) => Object.assign(application, values),
+    screening_details: {
+      communicationConsent: {
+        recruitmentEmail: { granted: consent },
+      },
+    },
+    candidate: {
+      id: 9,
+      email: "candidate@example.com",
+      user: {
+        id: 15,
+        email: "candidate@example.com",
+        role: "candidate",
+      },
+    },
+    job: { id: 3, title: "Engineer" },
+    update: async function update(values) {
+      Object.assign(this, values);
+      return this;
+    },
   };
-  replace(User, "findByPk", async () => ({
-    id: 7,
-    role: "recruiter",
+  const events = new Map();
+  const emailEvent = {
+    id: 55,
+    application_id: 21,
     company_id: 12,
-  }));
-  replace(Job, "findOne", async () => ({
-    id: 3,
-    title: "Engineer",
-    company_id: 12,
-  }));
-  replace(Candidate, "findByPk", async () => ({
-    id: 9,
-    name: "Candidate",
-    email: "candidate@example.com",
-  }));
-  replace(Application, "findOne", async () => application);
-  replace(Application, "update", async (values) => {
-    Object.assign(application, values);
-    return [1];
-  });
-  replace(Application, "findByPk", async () => application);
+    job_id: 3,
+    requested_by: 7,
+    email_type: "shortlisted",
+    status: "queued",
+    recipient_email: "candidate@example.com",
+    provider_message_id: null,
+    last_error: null,
+    get: () => emailEvent,
+    update: async function update(values) {
+      Object.assign(this, values);
+      return this;
+    },
+  };
+  const recruiter = { id: 7, role: "recruiter", company_id: 12 };
+
+  replace(User, "findByPk", async () => recruiter, t);
+  replace(Application, "findAll", async () => [application], t);
+  replace(Application, "findOne", async () => application, t);
   replace(Shortlist, "findOrCreate", async () => [
     { id: 33, candidate_id: 9, job_id: 3, company_id: 12 },
-    false,
-  ]);
-  replace(Company, "findByPk", async () => ({ name: "Example Co." }));
+    true,
+  ], t);
+  replace(ApplicationEmailEvent, "findOrCreate", async ({ defaults }) => {
+    const key = defaults.idempotency_key;
+    if (events.has(key)) return [events.get(key), false];
+    Object.assign(emailEvent, defaults);
+    events.set(key, emailEvent);
+    return [emailEvent, true];
+  }, t);
+  replace(sequelize, "transaction", async (callback) =>
+    callback({ LOCK: { UPDATE: "UPDATE" } }), t);
+  replace(sequelize, "query", async () => [{ table_count: 1 }], t);
 
-  const results = await Promise.all([
-    shortlistService.addToShortlist(7, 3, 9),
-    shortlistService.addToShortlist(7, 3, 9),
-  ]);
-
-  assert.equal(emailRequests, 1);
-  assert.equal(application.shortlist_email_status, "sent");
-  assert.equal(results[0].emailSent, true);
-  assert.equal(results[1].emailSent, true);
-});
+  return { application, emailEvent, events };
+}

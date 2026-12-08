@@ -1,2082 +1,1666 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VentrixCarros — Hire Exceptional Talent</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VentrixCarros — Hire Exceptional Talent</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <style>
-    :root {
-      --deep-navy: #050a30;
-      --navy: #070d3f;
-      --electric-blue: #2c83f8;
-      --royal-blue: #274cdc;
-      --vivid-blue: #1c19b8;
-      --white: #ffffff;
-      --light-blue: #e0e4f5;
+<style>
 
-      --ink: var(--deep-navy);
-      --muted: #5b6b85;
-      --line: var(--light-blue);
-      --bg: var(--white);
-      --surface: var(--light-blue);
+:root {
+    --deep-navy: #050a30;
+    --navy: #070d3f;
+    --electric-blue: #2c83f8;
+    --royal-blue: #274cdc;
+    --vivid-blue: #1c19b8;
+    --white: #ffffff;
+    --light-blue: #e0e4f5;
+    --ink: var(--deep-navy);
+    --muted: #5b6b85;
+    --line: var(--light-blue);
+    --bg: var(--white);
+    --radius: 24px;
+    --shadow: 0 24px 70px rgba(5,10,48,0.10);
+}
 
-      --radius: 24px;
-      --shadow: 0 24px 70px rgba(5, 10, 48, 0.10);
-    }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+html {
+    scroll-behavior: smooth;
+}
 
-    html {
-      scroll-behavior: smooth;
-    }
+main [id] {
+    scroll-margin-top: 90px;
+}
 
-    body {
-      font-family: "Inter", sans-serif;
-      color: var(--ink);
-      background: var(--bg);
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
+body {
+    font-family: "Inter", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+    overflow-x: hidden;
+}
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+a {
+    color: inherit;
+    text-decoration: none;
+}
 
-    .container {
-      width: min(1200px, 100% - 40px);
-      margin-inline: auto;
-    }
+.container {
+    width: min(1200px, calc(100% - 40px));
+    margin-inline: auto;
+}
 
-    /* Loading screen */
-    #loadingScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: grid;
-      place-items: center;
-      background:
-        radial-gradient(700px 500px at 20% 20%, rgba(44, 131, 248, 0.18), transparent),
-        radial-gradient(600px 450px at 80% 80%, rgba(28, 25, 184, 0.22), transparent),
+/* Loading screen */
+
+#loadingScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(700px 500px at 20% 20%,
+        rgba(44,131,248,0.18), transparent),
+        radial-gradient(600px 450px at 80% 80%,
+        rgba(28,25,184,0.22), transparent),
         var(--deep-navy);
-      transition: opacity 0.6s ease, visibility 0.6s ease;
-    }
-
-    #loadingScreen.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    .loader-box {
-  width: min(520px, 90%);
-  text-align: center;
-  animation: fadeUp 0.8s ease both;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
 }
 
-.loader-brand {
-  font-size: 24px;
+#loadingScreen.hidden {
+    opacity: 0;
+    visibility: hidden;
 }
 
-.loader-subtext {
-  font-size: 15px;
+.loader-box {
+    width: min(520px, 90%);
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
 }
 
-.progress-track {
-  height: 8px;
-}
-
-.progress-meta {
-  font-size: 14px;
-}
-
-    @keyframes fadeUp {
-      from {
+@keyframes fadeUp {
+    from {
         opacity: 0;
         transform: translateY(18px);
-      }
-
-      to {
+    }
+    to {
         opacity: 1;
         transform: translateY(0);
-      }
     }
+}
 
-  .loader-logo {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 28px;
-  border-radius: 24px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(
-    135deg,
-    var(--electric-blue),
-    var(--royal-blue),
-    var(--vivid-blue)
-  );
-  box-shadow:
-    0 20px 55px rgba(44, 131, 248, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  animation: logoPulse 2.2s ease-in-out infinite;
+.loader-logo {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 28px;
+    border-radius: 24px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(
+        135deg,
+        var(--electric-blue),
+        var(--royal-blue),
+        var(--vivid-blue)
+    );
+    box-shadow: 0 20px 55px rgba(44,131,248,0.35);
+    animation: logoPulse 2.2s ease-in-out infinite;
 }
 
 .loader-logo img {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
-  display: block;
-  border-radius: 18px;
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    display: block;
+    border-radius: 18px;
 }
 
-    @keyframes logoPulse {
-      0%, 100% {
+@keyframes logoPulse {
+    0%, 100% {
         transform: scale(1);
-        box-shadow:
-          0 20px 55px rgba(44, 131, 248, 0.35),
-          inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-      }
-
-      50% {
+    }
+    50% {
         transform: scale(1.05);
-        box-shadow:
-          0 26px 70px rgba(44, 131, 248, 0.48),
-          inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-      }
     }
-
-    .loader-brand {
-      font-family: "Sora", sans-serif;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: var(--white);
-      margin-bottom: 8px;
-    }
-
-    .loader-subtext {
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.62);
-      margin-bottom: 34px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(224, 228, 245, 0.14);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--electric-blue), var(--royal-blue), var(--vivid-blue));
-      box-shadow: 0 0 18px rgba(44, 131, 248, 0.55);
-      transition: width 0.35s ease;
-    }
-
-    .progress-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 16px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.60);
-    }
-
-    #loadingPercent {
-      font-family: "Sora", sans-serif;
-      font-weight: 700;
-      color: var(--white);
-    }
-
-    /* Header */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(18px);
-      background: rgba(255, 255, 255, 0.85);
-      border-bottom: 1px solid var(--light-blue);
-    }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 15px 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 0 0 auto;
-      font-family: "Sora", sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -0.5px;
-      white-space: nowrap;
-      color: var(--deep-navy);
-    }
-
-    .brand-logo {
-      display: block;
-      width: 44px;
-      height: 44px;
-      max-width: 44px;
-      max-height: 44px;
-      flex: 0 0 44px;
-      margin: 0;
-      object-fit: contain;
-      object-position: center;
-    }
-
-.menu-toggle {
-  display: none;
-  width: 42px;
-  height: 42px;
-  padding: 9px;
-  border: 1px solid var(--light-blue);
-  border-radius: 10px;
-  background: var(--white);
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 5px;
 }
 
-.menu-toggle span {
-  display: block;
-  width: 21px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--deep-navy);
-  transition: transform .2s ease, opacity .2s ease;
+.loader-brand {
+    font-family: "Sora", sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--white);
+    margin-bottom: 8px;
 }
 
-.menu-toggle[aria-expanded="true"] span:first-child {
-  transform: translateY(7px) rotate(45deg);
+.loader-subtext {
+    font-size: 14px;
+    color: rgba(255,255,255,0.62);
+    margin-bottom: 34px;
 }
 
-.menu-toggle[aria-expanded="true"] span:nth-child(2) {
-  opacity: 0;
+.progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(224,228,245,0.14);
+    overflow: hidden;
 }
 
-.menu-toggle[aria-expanded="true"] span:last-child {
-  transform: translateY(-7px) rotate(-45deg);
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        var(--electric-blue),
+        var(--royal-blue),
+        var(--vivid-blue)
+    );
+    box-shadow: 0 0 18px rgba(44,131,248,0.55);
+    transition: width 0.35s ease;
 }
 
+.progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.60);
+}
 
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 30px;
-    }
+#loadingPercent {
+    font-family: "Sora", sans-serif;
+    font-weight: 700;
+    color: var(--white);
+}
 
-    .nav a {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--muted);
-      transition: 0.2s;
-    }
+/* Header */
 
-    .nav a:hover {
-      color: var(--electric-blue);
-    }
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(18px);
+    background: rgba(255,255,255,0.85);
+    border-bottom: 1px solid var(--light-blue);
+}
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: none;
-      border-radius: 999px;
-      padding: 14px 27px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.25s ease;
-    }
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+}
 
-    .btn-primary {
-     color: #ffffff;
-     background: #3b82f6;
-     border: 2px solid #3b82f6;
-     padding: 12px 24px;
-     border-radius: 14px;
-     font-weight: 600;
-     box-shadow: 0 8px 22px rgba(59, 130, 246, 0.20);
-     transition: all 0.3s ease;
-   }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    font-family: "Inter", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+    white-space: nowrap;
+    color: var(--deep-navy);
+}
+
+.brand-logo {
+    display: block;
+    width: 44px;
+    height: 44px;
+    max-width: 44px;
+    max-height: 44px;
+    flex: 0 0 44px;
+    object-fit: contain;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: 0.2s;
+}
+
+.nav a:hover {
+    color: var(--electric-blue);
+}
+
+/* Buttons */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 27px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.btn-primary {
+    color: #ffffff;
+    background: #3b82f6;
+    border: 2px solid #3b82f6;
+    padding: 12px 24px;
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(59,130,246,0.20);
+}
 
 .btn-primary:hover {
-  background: #2563eb;
-  border-color: #2539eb;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(59, 130, 246, 0.30);
+    background: #2563eb;
+    border-color: #2563eb;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(59,130,246,0.30);
 }
+
 .nav .btn-start {
-  color: #ffffff;
-  background: #3b82f6;
-  border: 2px solid #3b82f6;
-  padding: 12px 24px;
-  border-radius: 14px;
-  font-weight: 800;
-  box-shadow: 0 8px 22px rgba(59, 130, 246, 0.20);
-  transition: all 0.3s ease;
+    color: #ffffff;
+    background: #3b82f6;
+    border: 2px solid #3b82f6;
+    padding: 12px 24px;
+    border-radius: 14px;
+    font-weight: 800;
+    box-shadow: 0 8px 22px rgba(59,130,246,0.20);
 }
 
 .nav .btn-start:hover {
-  color: #ffffff;
-  background: #2563eb;
-  border-color: #2563eb;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(59, 130, 246, 0.30);
-}
-.btn-start:hover {
-  color: #2563eb;
-  background: transparent;
-  transform: translateY(-1px);
+    color: #ffffff;
+    background: #2563eb;
+    border-color: #2563eb;
+    transform: translateY(-2px);
 }
 
-    .btn-primary:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 22px 60px rgba(39, 76, 220, 0.35);
-    }
-
-    .btn-outline {
-      background: var(--white);
-      border: 1px solid var(--light-blue);
-      color: var(--deep-navy);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--electric-blue);
-      color: var(--electric-blue);
-      transform: translateY(-2px);
-    }
-
-    /* Hero */
-    .hero {
-      position: relative;
-      padding: 150px 0 110px;
-      background:
-        radial-gradient(700px 450px at 10% 10%, rgba(44, 131, 248, 0.10), transparent),
-        radial-gradient(600px 400px at 90% 20%, rgba(224, 228, 245, 0.75), transparent);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      align-items: center;
-      gap: 80px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 17px;
-      border-radius: 999px;
-      background: var(--light-blue);
-      border: 1px solid rgba(44, 131, 248, 0.20);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--royal-blue);
-      margin-bottom: 28px;
-    }
-
-    .hero h1 {
-      font-family: "Sora", sans-serif;
-      font-size: clamp(44px, 6.5vw, 78px);
-      line-height: 1.02;
-      letter-spacing: -3px;
-      margin-bottom: 24px;
-      color: var(--deep-navy);
-    }
-
-    .gradient-text {
-      background: linear-gradient(90deg, var(--electric-blue), var(--royal-blue), var(--vivid-blue));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero p {
-      max-width: 520px;
-      color: var(--muted);
-      font-size: 18px;
-      margin-bottom: 38px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin-bottom: 55px;
-    }
-
-    .proof {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .avatars {
-      display: block;
-object-fit: cover;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 3px solid var(--white);
-      margin-left: -12px;
-      background: linear-gradient(135deg, var(--electric-blue), var(--royal-blue));
-    }
-
-    .avatar:first-child {
-      margin-left: 0;
-    }
-
-    .proof strong {
-      display: block;
-      font-size: 14px;
-      color: var(--deep-navy);
-    }
-
-    .proof span {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Floating dashboard */
-    .dashboard {
-      position: relative;
-      animation: floatCard 8s ease-in-out infinite;
-    }
-    .hero-dashboard-image {
-  width: 100%;
-  height: 520px;
-  display: block;
-  object-fit: cover;
-  border-radius: 24px;
+.btn-outline {
+    background: var(--white);
+    border: 1px solid var(--light-blue);
+    color: var(--deep-navy);
 }
 
-    @keyframes floatCard {
-      0%, 100% {
-        transform: translateY(0);
-      }
+.btn-outline:hover {
+    background: var(--light-blue);
+    transform: translateY(-2px);
+}
 
-      50% {
-        transform: translateY(-16px);
-      }
-    }
+/* Mobile menu */
 
-    .dashboard-card {
-      position: relative;
-      background: var(--white);
-      border: 1px solid var(--light-blue);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 28px;
-    }
+.menu-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    padding: 9px;
+    border: 1px solid var(--light-blue);
+    border-radius: 10px;
+    background: var(--white);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+}
 
-    .dashboard-card::before {
-      content: "";
-      position: absolute;
-      inset: -2px;
-      border-radius: 26px;
-      background: linear-gradient(135deg, rgba(44, 131, 248, 0.35), rgba(28, 25, 184, 0.25), transparent);
-      z-index: -1;
-      filter: blur(1px);
-    }
+.menu-toggle span {
+    display: block;
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--deep-navy);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
 
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-    }
+.menu-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(7px) rotate(45deg);
+}
 
-    .card-title {
-      font-family: "Sora", sans-serif;
-      font-weight: 700;
-      color: var(--deep-navy);
-    }
+.menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
 
-    .live {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: #ecfdf5;
-      color: #059669;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
+.menu-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+}
 
-    .metric-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 22px;
-    }
+/* Full-screen background video */
 
-    .metric {
-      background: var(--white);
-      border: 1px solid var(--light-blue);
-      border-radius: 18px;
-      padding: 18px;
-    }
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: calc(100vh - 75px);
+    min-height: calc(100svh - 75px);
+    background: #050a30;
+}
 
-    .metric strong {
-      display: block;
-      font-family: "Sora", sans-serif;
-      font-size: 28px;
-      color: var(--deep-navy);
-    }
+.hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: -2;
+    pointer-events: none;
+}
 
-    .metric span {
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(5,10,48,0.15);
+    z-index: -1;
+    pointer-events: none;
+}
 
-    .candidate {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 15px 17px;
-      border: 1px solid var(--light-blue);
-      border-radius: 18px;
-      margin-bottom: 10px;
-      background: var(--white);
-      transition: 0.25s ease;
-    }
+.hero .hero-grid {
+    position: static;
+    display: block;
+    width: 100%;
+    max-width: none;
+}
 
-    .candidate:hover {
-      transform: translateX(6px);
-      border-color: rgba(44, 131, 248, 0.45);
-    }
+/* Homepage button positioning */
 
-    .candidate-info strong {
-      display: block;
-      font-size: 14px;
-      color: var(--deep-navy);
-    }
+.hero .hero-actions {
+    position: absolute;
+    bottom: 3px;
+    left: 15px;
+    right: 15px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    margin: 0;
+    z-index: 10;
+}
 
-    .candidate-info span {
-      font-size: 12px;
-      color: var(--muted);
-    }
+/* Create company account button */
 
-    .score {
-      font-family: "Sora", sans-serif;
-      font-weight: 700;
-    }
+.hero .hero-actions .btn-primary {
+    padding: 15px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 12px;
+    background: #3b82f6;
+    color: #ffffff;
+    border: 2px solid #3b82f6;
+}
 
-    .score-high {
-      color: var(--electric-blue);
-    }
+/* Smaller Explore features button */
 
-    .score-medium {
-      color: var(--royal-blue);
-    }
+.hero .hero-actions .btn-outline {
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #050a30;
+    border: 2px solid #ffffff;
+    width: auto;
+}
 
-    .score-low {
-      color: var(--vivid-blue);
-    }
+.hero .hero-actions .btn-outline:hover {
+    background: #e0e4f5;
+    transform: translateY(-3px);
+}
 
-    /* Strip */
-    .strip {
-      padding: 20px 0 90px;
-    }
+/* Sections */
 
-    .strip-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 28px;
-      color: var(--muted);
-      font-family: "Sora", sans-serif;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
+.section {
+    padding: 100px 0;
+}
 
-    /* Sections */
-    .section {
-      padding: 100px 0;
-    }
+.section-head {
+    max-width: 660px;
+    margin: 0 auto 60px;
+    text-align: center;
+}
 
-    .section-head {
-      max-width: 660px;
-      margin: 0 auto 60px;
-      text-align: center;
-    }
+.section-head h2 {
+    font-family: "Sora", sans-serif;
+    font-size: clamp(30px, 4.5vw, 52px);
+    letter-spacing: -2px;
+    margin-bottom: 14px;
+    color: var(--deep-navy);
+}
 
-    .section-head h2 {
-      font-family: "Sora", sans-serif;
-      font-size: clamp(30px, 4.5vw, 52px);
-      letter-spacing: -2px;
-      margin-bottom: 14px;
-      color: var(--deep-navy);
-    }
+.section-head p {
+    color: var(--muted);
+}
 
-    .section-head p {
-      color: var(--muted);
-    }
+/* Features */
 
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
 
-    .feature-card {
-      position: relative;
-      background: var(--white);
-      border: 1px solid var(--light-blue);
-      border-radius: var(--radius);
-      padding: 32px;
-      transition: 0.25s ease;
-    }
+.feature-card {
+    position: relative;
+    background: var(--white);
+    border: 1px solid var(--light-blue);
+    border-radius: var(--radius);
+    padding: 32px;
+    transition: 0.25s ease;
+    cursor: pointer;
+}
 
-    .feature-card:hover {
-      transform: translateY(-8px);
-      box-shadow: var(--shadow);
-    }
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow);
+}
 
-    .feature-card.wide {
-      grid-column: span 2;
-    }
+.feature-card.wide {
+    grid-column: span 2;
+}
 
-    .feature-icon {
-  width: 80px;
-  height: 80px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 22px;
-  background: transparent;
-  box-shadow: none;
-  overflow: hidden;
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+    background: transparent;
+    overflow: hidden;
 }
 
 .feature-icon img {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
-  display: block;
-}
-
-    .feature-card h3 {
-      font-family: "Sora", sans-serif;
-      margin-bottom: 10px;
-      color: var(--deep-navy);
-    }
-
-    .feature-card p {
-      color: var(--muted);
-    }
-
-    .mini-chart {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      height: 140px;
-      margin-top: 30px;
-    }
-
-    .bar {
-      flex: 1;
-      border-radius: 12px 12px 0 0;
-      background: linear-gradient(180deg, var(--electric-blue), rgba(39, 76, 220, 0.35));
-    }
-
-    /* Workflow */
-    .workflow {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-    }
-
-    .step {
-      background: var(--white);
-      border: 1px solid var(--light-blue);
-      border-radius: var(--radius);
-      padding: 28px;
-      transition: 0.25s ease;
-    }
-
-    .step:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--shadow);
-    }
-
-    .step-number {
-      display: grid;
-      place-items: center;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      color: var(--white);
-      font-weight: 700;
-      margin-bottom: 20px;
-      background: linear-gradient(135deg, var(--electric-blue), var(--royal-blue));
-    }
-
-    .step h3 {
-      font-family: "Sora", sans-serif;
-      margin-bottom: 8px;
-      color: var(--deep-navy);
-    }
-
-    .step p {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    /* Pricing */
-    .price-card {
-      max-width: 440px;
-      margin-inline: auto;
-      background: var(--navy);
-      color: var(--white);
-      border: 1px solid rgba(224, 228, 245, 0.15);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 48px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .price-card::before {
-      content: "";
-      position: absolute;
-      width: 350px;
-      height: 350px;
-      top: -150px;
-      right: -120px;
-      background: rgba(44, 131, 248, 0.30);
-      border-radius: 50%;
-      filter: blur(70px);
-    }
-
-    .price {
-      font-family: "Sora", sans-serif;
-      font-size: 72px;
-      font-weight: 800;
-      letter-spacing: -3px;
-      color: var(--white);
-    }
-
-    .price-period {
-      color: rgba(255, 255, 255, 0.65);
-    }
-
-    .price-list {
-      margin: 30px 0;
-      text-align: left;
-    }
-
-    .price-list li {
-      padding: 12px 0;
-      border-bottom: 1px solid rgba(224, 228, 245, 0.15);
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .price-list li::before {
-      content: "✔";
-      color: var(--electric-blue);
-      margin-right: 10px;
-      font-weight: 700;
-    }
-
-    .btn-light {
-      width: 100%;
-      color: var(--white);
-      background: linear-gradient(135deg, var(--electric-blue), var(--royal-blue));
-    }
-
-    /* CTA */
-    .final-cta {
-      background: var(--white);
-      border-top: 1px solid var(--light-blue);
-      padding: 110px 0;
-      text-align: center;
-    }
-
-    .final-cta h2 {
-      font-family: "Sora", sans-serif;
-      font-size: clamp(32px, 5vw, 62px);
-      letter-spacing: -3px;
-      margin-bottom: 18px;
-      color: var(--deep-navy);
-    }
-
-    .final-cta p {
-      max-width: 580px;
-      margin: 0 auto 35px;
-      color: var(--muted);
-    }
-
-    /* Footer */
-    .footer {
-      background: var(--deep-navy);
-      border-top: 1px solid rgba(224, 228, 245, 0.15);
-      padding: 34px 0;
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.70);
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 22px;
-    }
-
-    .footer a:hover {
-      color: var(--electric-blue);
-    }
-
-    /* Responsive */
-@media (max-width: 1000px) {
-  .hero-grid,
-  .feature-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-grid {
-    gap: 45px;
-  }
-
-  .feature-card.wide {
-    grid-column: span 1;
-  }
-
-  .workflow {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .menu-toggle {
-    display: flex;
-  }
-
-  .nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 101;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 12px 20px 18px;
-    background: rgba(255,255,255,.98);
-    border: 1px solid var(--light-blue);
-    border-top: none;
-    border-radius: 0 0 16px 16px;
-    box-shadow: 0 14px 28px rgba(5,10,48,.12);
-  }
-
-  .nav.active {
-    display: flex;
-  }
-
-  .nav a {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
     display: block;
-    padding: 12px 0;
-  }
-
-  .nav .btn-start {
-    margin-top: 8px;
-    text-align: center;
-  }
 }
 
-    @media (max-width: 600px) {
-      .brand {
-        gap: 9px;
-        font-size: 18px;
-      }
+.feature-card h3 {
+    font-family: "Sora", sans-serif;
+    margin-bottom: 10px;
+    color: var(--deep-navy);
+}
 
-      .brand-logo {
+.feature-card p {
+    color: var(--muted);
+}
+
+.mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 140px;
+    margin-top: 30px;
+}
+
+.mini-chart span {
+    flex: 1;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(
+        180deg,
+        var(--electric-blue),
+        rgba(39,76,220,0.35)
+    );
+}
+
+/* Recruitment workflow */
+
+.workflow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.step {
+    background: var(--white);
+    border: 1px solid var(--light-blue);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: 0.25s ease;
+}
+
+.step:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+}
+
+.step-number {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    color: var(--white);
+    font-weight: 700;
+    margin-bottom: 20px;
+    background: linear-gradient(
+        135deg,
+        var(--electric-blue),
+        var(--royal-blue)
+    );
+}
+
+.step h3 {
+    font-family: "Sora", sans-serif;
+    margin-bottom: 8px;
+    color: var(--deep-navy);
+}
+
+.step p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Pricing */
+
+.price-card {
+    max-width: 440px;
+    margin-inline: auto;
+    background: var(--navy);
+    color: var(--white);
+    border: 1px solid rgba(224,228,245,0.15);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.price-card::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    top: -150px;
+    right: -120px;
+    background: rgba(44,131,248,0.30);
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+}
+
+.price {
+    font-family: "Sora", sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    color: var(--white);
+}
+
+.price-period {
+    color: rgba(255,255,255,0.65);
+}
+
+.price-list {
+    margin: 30px 0;
+    text-align: left;
+    list-style: none;
+}
+
+.price-list li {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(224,228,245,0.15);
+    color: rgba(255,255,255,0.78);
+}
+
+.price-list li::before {
+    content: "✔";
+    color: var(--electric-blue);
+    margin-right: 10px;
+    font-weight: 700;
+}
+
+.btn-light {
+    width: 100%;
+    color: var(--white);
+    background: linear-gradient(
+        135deg,
+        var(--electric-blue),
+        var(--royal-blue)
+    );
+}
+
+/* Final call to action */
+
+.final-cta {
+    background: var(--white);
+    border-top: 1px solid var(--light-blue);
+    padding: 110px 0;
+    text-align: center;
+}
+
+.final-cta h2 {
+    font-family: "Sora", sans-serif;
+    font-size: clamp(32px, 5vw, 62px);
+    letter-spacing: -3px;
+    margin-bottom: 18px;
+    color: var(--deep-navy);
+}
+
+.final-cta p {
+    max-width: 580px;
+    margin: 0 auto 35px;
+    color: var(--muted);
+}
+
+/* Footer */
+
+.footer {
+    background: var(--deep-navy);
+    border-top: 1px solid rgba(224,228,245,0.15);
+    padding: 34px 0;
+}
+
+.footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.70);
+}
+
+.footer-links {
+    display: flex;
+    gap: 22px;
+}
+
+.footer a:hover {
+    color: var(--electric-blue);
+}
+
+/* Feature account popup */
+
+.feature-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5,10,48,0.55);
+    backdrop-filter: blur(6px);
+}
+
+.feature-popup-overlay.show {
+    display: flex;
+}
+
+.feature-popup {
+    width: min(420px, calc(100% - 40px));
+    background: var(--white);
+    border-radius: 24px;
+    padding: 34px;
+    text-align: center;
+    box-shadow: 0 30px 90px rgba(5,10,48,0.25);
+    animation: featurePopupIn 0.25s ease;
+}
+
+.feature-popup h3 {
+    font-family: "Sora", sans-serif;
+    font-size: 22px;
+    color: var(--deep-navy);
+    margin-bottom: 10px;
+}
+
+.feature-popup p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.feature-popup-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.feature-popup-close {
+    padding: 12px 20px;
+    border: 1px solid var(--light-blue);
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--deep-navy);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.feature-popup-signup {
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #3b82f6;
+    color: var(--white);
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+@keyframes featurePopupIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Tablet responsive design */
+
+@media (max-width: 1000px) {
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card.wide {
+        grid-column: span 1;
+    }
+
+    .workflow {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .menu-toggle {
+        display: flex;
+    }
+
+    .nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 101;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 12px 20px 18px;
+        background: rgba(255,255,255,0.98);
+        border: 1px solid var(--light-blue);
+        border-top: none;
+        border-radius: 0 0 16px 16px;
+        box-shadow: 0 14px 28px rgba(5,10,48,0.12);
+    }
+
+    .nav.active {
+        display: flex;
+    }
+
+    .nav a {
+        display: block;
+        padding: 12px 0;
+    }
+
+    .nav .btn-start {
+        margin-top: 8px;
+        text-align: center;
+    }
+}
+
+/* Mobile background video */
+
+@media (max-width: 768px) {
+
+    .hero {
+        min-height: calc(100vh - 73px);
+        min-height: calc(100svh - 73px);
+    }
+
+    .hero-video {
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .hero::before {
+        background: transparent;
+    }
+
+    .hero .hero-actions {
+        bottom: 3px;
+        left: 10px;
+        right: 10px;
+        gap: 8px;
+    }
+
+    .hero .hero-actions .btn-primary {
+        padding: 15px 20px;
+        font-size: 15px;
+        width: auto;
+        max-width: 65%;
+        text-align: center;
+    }
+
+    .hero .hero-actions .btn-outline {
+        padding: 9px 12px;
+        font-size: 12px;
+        width: auto;
+        text-align: center;
+    }
+}
+
+/* Small mobile screens */
+
+@media (max-width: 600px) {
+
+    .brand {
+        gap: 8px;
+        font-size: 18px;
+    }
+
+    .brand-logo {
         width: 38px;
         height: 38px;
         max-width: 38px;
         max-height: 38px;
         flex-basis: 38px;
-      }
-
-      .workflow {
-        grid-template-columns: 1fr;
-      }
-
-      .hero {
-        padding: 120px 0 80px;
-      }
-
-      .metric-row {
-        grid-template-columns: 1fr;
-      }
     }
 
-/* =========================
-   VENTRIX AI CHATBOT
-========================= */
-
-.ventrix-chatbot {
-  position: fixed;
-  left: 24px;
-  bottom: 24px;
-  z-index: 9999;
-  font-family: inherit;
-}
-
-.chatbot-button {
-  width: 58px;
-  height: 58px;
-  border: none;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--electric-blue), var(--royal-blue));
-  color: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 12px 30px rgba(5, 10, 48, 0.25);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.chatbot-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 35px rgba(5, 10, 48, 0.32);
-}
-
-.chatbot-icon {
-  font-size: 27px;
-  line-height: 1;
-}
-
-.chatbot-window {
-  position: absolute;
-  left: 0;
-  bottom: 72px;
-  width: 350px;
-  height: 480px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 24px 70px rgba(5, 10, 48, 0.20);
-  overflow: hidden;
-  display: none;
-  flex-direction: column;
-}
-
-.chatbot-window.open {
-  display: flex;
-  animation: chatbotOpen 0.2s ease;
-}
-
-@keyframes chatbotOpen {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.chatbot-header {
-  padding: 16px 18px;
-  background: linear-gradient(135deg, var(--deep-navy), var(--royal-blue));
-  color: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.chatbot-brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.chatbot-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--white);
-  color: var(--royal-blue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 18px;
-}
-
-.chatbot-brand strong {
-  display: block;
-  font-size: 14px;
-}
-
-.chatbot-brand span {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  opacity: 0.75;
-}
-
-.chatbot-close {
-  width: 30px;
-  height: 30px;
-  border: none;
-  background: transparent;
-  color: var(--white);
-  font-size: 25px;
-  cursor: pointer;
-}
-
-.chatbot-messages {
-  flex: 1;
-  padding: 18px;
-  overflow-y: auto;
-  background: #f7f9ff;
-}
-
-.bot-message {
-  max-width: 85%;
-  padding: 12px 14px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 14px 14px 14px 4px;
-  color: var(--deep-navy);
-  font-size: 13px;
-  line-height: 1.5;
-  box-shadow: 0 5px 15px rgba(5, 10, 48, 0.05);
-}
-
-.user-message {
-  max-width: 85%;
-  margin: 12px 0 0 auto;
-  padding: 11px 14px;
-  background: var(--royal-blue);
-  color: var(--white);
-  border-radius: 14px 14px 4px 14px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.chatbot-options {
-  display: grid;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.chatbot-options button {
-  width: 100%;
-  padding: 10px 12px;
-  text-align: left;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--white);
-  color: var(--deep-navy);
-  font-size: 12px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.chatbot-options button:hover {
-  border-color: var(--electric-blue);
-  color: var(--royal-blue);
-}
-
-.chatbot-input-area {
-  display: flex;
-  gap: 8px;
-  padding: 12px;
-  background: var(--white);
-  border-top: 1px solid var(--line);
-}
-
-.chatbot-input-area input {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
-  outline: none;
-  font-family: inherit;
-  font-size: 12px;
-}
-
-.chatbot-input-area input:focus {
-  border-color: var(--electric-blue);
-}
-
-.chatbot-input-area button {
-  width: 40px;
-  border: none;
-  border-radius: 10px;
-  background: var(--royal-blue);
-  color: var(--white);
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.chatbot-input-area button:hover {
-  background: var(--vivid-blue);
-}
-
-/* Mobile */
-@media (max-width: 600px) {
-  .ventrix-chatbot {
-    left: 16px;
-    bottom: 16px;
-  }
-
-  .chatbot-window {
-    width: calc(100vw - 32px);
-    height: 450px;
-  }
-}
-
-.feature-popup-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(5, 10, 48, 0.55);
-  backdrop-filter: blur(6px);
-}
-
-.feature-popup-overlay.show {
-  display: flex;
-}
-
-.feature-popup {
-  width: min(420px, calc(100% - 40px));
-  background: var(--white);
-  border-radius: 24px;
-  padding: 34px;
-  text-align: center;
-  box-shadow: 0 30px 90px rgba(5, 10, 48, 0.25);
-  animation: featurePopupIn 0.25s ease;
-}
-
-.feature-popup h3 {
-  font-family: "Sora", sans-serif;
-  font-size: 22px;
-  color: var(--deep-navy);
-  margin-bottom: 10px;
-}
-
-.feature-popup p {
-  color: var(--muted);
-  font-size: 14px;
-  margin-bottom: 24px;
-}
-
-.feature-popup-actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.feature-popup-close {
-  padding: 12px 20px;
-  border: 1px solid var(--light-blue);
-  border-radius: 12px;
-  background: var(--white);
-  color: var(--deep-navy);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.feature-popup-signup {
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: #3b82f6;
-  color: var(--white);
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-}
-
-@keyframes featurePopupIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Make feature cards clickable */
-.feature-card {
-  cursor: pointer;
+    .workflow {
+        grid-template-columns: 1fr;
+    }
 }
 
 </style>
 </head>
 
 <body>
-  <!-- Loading Screen -->
+
+<!-- Loading Screen -->
+
 <div id="loadingScreen">
-  <div class="loader-box">
 
-    <div class="loader-logo">
-      <img src="./ventrix-logo-mark.png" alt="VentrixCarros Logo">
+    <div class="loader-box">
+
+        <div class="loader-logo">
+            <img src="./ventrix-logo-mark.png"
+                 alt="VentrixCarros Logo">
+        </div>
+
+        <div class="loader-brand">
+            VENTRIXCARROS
+        </div>
+
+        <div class="loader-subtext">
+            Preparing your AI hiring workspace
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                 id="progressFill"></div>
+        </div>
+
+        <div class="progress-meta">
+
+            <span id="loadingStatus">
+                Initialising platform
+            </span>
+
+            <span id="loadingPercent">0%</span>
+
+        </div>
+
     </div>
 
-    <div class="loader-brand">VENTRIXCARROS</div>
-    <div class="loader-subtext">Preparing your AI hiring workspace</div>
-
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-
-    <div class="progress-meta">
-      <span id="loadingStatus">Initialising platform</span>
-      <span id="loadingPercent">0%</span>
-    </div>
-
-  </div>
 </div>
 
-<script>
-  const featureCards = document.querySelectorAll(".feature-card");
-  const featurePopup = document.getElementById("featurePopup");
-  const featurePopupClose = document.getElementById("featurePopupClose");
+<!-- Header -->
 
-  featureCards.forEach(function (card) {
-    card.addEventListener("click", function () {
-      featurePopup.classList.add("show");
-    });
-  });
-
-  featurePopupClose.addEventListener("click", function () {
-    featurePopup.classList.remove("show");
-  });
-
-  featurePopup.addEventListener("click", function (event) {
-    if (event.target === featurePopup) {
-      featurePopup.classList.remove("show");
-    }
-  });
-</script>
-
-  <!-- Header -->
 <header class="header">
-  <div class="container header-inner">
-    <div class="brand">
-  <img src="./ventrix-logo-mark.png" alt="VentrixCarros Logo" class="brand-logo">
-  VentrixCarros
-</div>
 
-<button
-  class="menu-toggle"
-  id="menuToggle"
-  type="button"
-  aria-label="Open navigation menu"
-  aria-expanded="false"
-  aria-controls="mobileNav"
->
-  <span></span>
-  <span></span>
-  <span></span>
-</button>
+    <div class="container header-inner">
 
-<nav class="nav" id="mobileNav">
-        <a href="#features">Features</a>
-        <a href="#workflow">How it works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="login.html">Log in</a>
-        <a href="signup.html" class="btn btn-start">Get started</a>
-      </nav>
+        <div class="brand">
+
+            <img src="./ventrix-logo-mark.png"
+                 alt="VentrixCarros Logo"
+                 class="brand-logo">
+
+            VentrixCarros
+
+        </div>
+
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobileNav">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </button>
+
+        <nav class="nav" id="mobileNav">
+
+            <a href="#home">Home</a>
+
+            <a href="#features">Features</a>
+
+            <a href="#workflow">How It Works</a>
+
+            <a href="#about">About Us</a>
+
+            <a href="#pricing">Pricing</a>
+
+            <a href="login.html">Login</a>
+
+            <a href="signup.html"
+               class="btn btn-start">
+                Get started
+            </a>
+
+        </nav>
+
     </div>
-  </header>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="pill">● AI Recruitment Intelligence</span>
+</header>
 
-          <h1>
-            Hire exceptional talent, <span class="gradient-text">faster.</span>
-          </h1>
+<main>
 
-          <p>
-            VentrixCarros brings jobs, candidates, applications, interviews, and
-            hiring insights into one clean company dashboard.
-          </p>
+<!-- Hero Section -->
 
-          <div class="hero-actions">
-            <a href="signup.html" class="btn btn-primary">Create company account</a>
-            <a href="#features" class="btn btn-outline">Explore features</a>
-          </div>
+<section id="home" class="hero">
 
-          <div class="proof">
-          <div class="avatars">
-  <img class="avatar" src="./imagesteam-1.jpg.jpeg" alt="Team member">
-<img class="avatar" src="./imagesteam-2.jpg.jpeg" alt="Team member">
-<img class="avatar" src="./imagesteam-3.jpg.jpeg" alt="Team member">
-</div>
+    <video
+        id="heroBackgroundVideo"
+        class="hero-video"
+        autoplay
+        muted
+        loop
+        playsinline>
+    </video>
 
-            <div>
-              <strong>Trusted by growing teams</strong>
-              <span>2,500+ jobs published</span>
-            </div>
-          </div>
+    <div class="container hero-grid">
+
+        <div class="hero-actions">
+
+            <a href="signup.html"
+               class="btn btn-primary">
+
+                Create company account
+
+            </a>
+
+            <a href="#features"
+               class="btn btn-outline">
+
+                Explore features
+
+            </a>
+
         </div>
 
-                <div class="dashboard">
-          <img
-            src="./ventrix-careers.jpeg"
-            alt="VentrixCarros Careers"
-            class="hero-dashboard-image"
-          >
-        </div>
+    </div>
 
-      </div>
-    </section>
+</section>
 
-    <!-- Features -->
-    <section id="features" class="section">
-      <div class="container">
+<!-- Features -->
+
+<section id="features" class="section">
+
+    <div class="container">
+
         <div class="section-head">
-          <h2>Everything your HR team needs</h2>
 
-          <p>
-            Post roles, screen candidates automatically, schedule interviews, and
-            track hiring performance in one place.
-          </p>
+            <h2>Everything your HR team needs</h2>
+
+            <p>
+                Post roles, screen candidates automatically,
+                schedule interviews, and track hiring
+                performance in one place.
+            </p>
+
         </div>
 
         <div class="feature-grid">
-  <article class="feature-card wide">
-    <div class="feature-icon">
-    <img src="smart-job-management-icon-correct.png" alt="Smart Job Management">
-    </div> 
-    <h3>Smart job management</h3>
-    <p>
-      Create job openings, enter requirements, generate AI descriptions,
-      preview listings, and publish roles in minutes.
-    </p>
 
-            <div class="mini-chart">
-              <span style="height: 40%;"></span>
-              <span style="height: 65%;"></span>
-              <span style="height: 50%;"></span>
-              <span style="height: 85%;"></span>
-              <span style="height: 60%;"></span>
-              <span style="height: 100%;"></span>
-            </div>
-          </article>
+            <article class="feature-card wide">
 
-          <article class="feature-card">
-            <div class="feature-icon">
-  <img src="ai-recruitment-icon-correct.png" alt="AI Recruitment">
-</div>
-            <h3>AI recruitment</h3>
-            <p>Generate professional job descriptions and intelligent candidate match scores.</p>
-          </article>
+                <div class="feature-icon">
 
-          <article class="feature-card">
-            <div class="feature-icon">
-  <img src="candidate-profiles-icon-correct.png" alt="Candidate Profiles">
-</div>
-            <h3>Candidate profiles</h3>
-            <p>Review resumes, skills, experience, education, and AI analysis.</p>
-          </article>
+                    <img
+                        src="smart-job-management-icon-correct.png"
+                        alt="Smart Job Management">
 
-          <article class="feature-card">
-            <div class="feature-icon">
-  <img src="interview-workflow-icon-correct.png" alt="Interview Workflow">
-</div>
-            <h3>Interview workflow</h3>
-            <p>Schedule interviews, send notifications, and collect recruiter feedback.</p>
-          </article>
+                </div>
 
-          <article class="feature-card">
-            <div class="feature-icon">
-  <img src="hiring-analytics-icon-correct.png" alt="Hiring Analytics">
-</div>
-            <h3>Hiring analytics</h3>
-            <p>Monitor applications, shortlists, interviews, selections, and hiring results.</p>
-          </article>
+                <h3>Smart job management</h3>
+
+                <p>
+                    Create job openings, enter requirements,
+                    generate AI descriptions, preview listings,
+                    and publish roles in minutes.
+                </p>
+
+                <div class="mini-chart">
+
+                    <span style="height:40%"></span>
+                    <span style="height:65%"></span>
+                    <span style="height:50%"></span>
+                    <span style="height:85%"></span>
+                    <span style="height:60%"></span>
+                    <span style="height:100%"></span>
+
+                </div>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <img
+                        src="ai-recruitment-icon-correct.png"
+                        alt="AI Recruitment">
+
+                </div>
+
+                <h3>AI recruitment</h3>
+
+                <p>
+                    Generate professional job descriptions
+                    and intelligent candidate match scores.
+                </p>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <img
+                        src="candidate-profiles-icon-correct.png"
+                        alt="Candidate Profiles">
+
+                </div>
+
+                <h3>Candidate profiles</h3>
+
+                <p>
+                    Review resumes, skills, experience,
+                    education, and AI analysis.
+                </p>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <img
+                        src="interview-workflow-icon-correct.png"
+                        alt="Interview Workflow">
+
+                </div>
+
+                <h3>Interview workflow</h3>
+
+                <p>
+                    Schedule interviews, send notifications,
+                    and collect recruiter feedback.
+                </p>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <img
+                        src="hiring-analytics-icon-correct.png"
+                        alt="Hiring Analytics">
+
+                </div>
+
+                <h3>Hiring analytics</h3>
+
+                <p>
+                    Monitor applications, shortlists,
+                    interviews, selections, and hiring results.
+                </p>
+
+            </article>
+
         </div>
-      </div>
-    </section>
 
-    <!-- Workflow -->
-    <section id="workflow" class="section">
-      <div class="container">
+    </div>
+
+</section>
+
+<!-- Recruitment Workflow -->
+
+<section id="workflow" class="section">
+
+    <div class="container">
+
         <div class="section-head">
-          <h2>From application to hire</h2>
 
-          <p>A clear workflow that reduces manual screening and helps recruiters focus on the right people.</p>
+            <h2>From application to hire</h2>
+
+            <p>
+                A clear workflow that reduces manual screening
+                and helps recruiters focus on the right people.
+            </p>
+
         </div>
 
         <div class="workflow">
-          <article class="step">
-            <div class="step-number">1</div>
-            <h3>Apply</h3>
-            <p>Candidates submit their profile and resume.</p>
-          </article>
 
-          <article class="step">
-            <div class="step-number">2</div>
-            <h3>AI screening</h3>
-            <p>The platform evaluates skills, experience, and fit.</p>
-          </article>
+            <article class="step">
 
-          <article class="step">
-            <div class="step-number">3</div>
-            <h3>Interview</h3>
-            <p>Recruiters schedule interviews and collect feedback.</p>
-          </article>
+                <div class="step-number">1</div>
 
-          <article class="step">
-            <div class="step-number">4</div>
-            <h3>Hire</h3>
-            <p>Select the right candidate and complete the process.</p>
-          </article>
+                <h3>Apply</h3>
+
+                <p>
+                    Candidates submit their profile and resume.
+                </p>
+
+            </article>
+
+            <article class="step">
+
+                <div class="step-number">2</div>
+
+                <h3>AI screening</h3>
+
+                <p>
+                    The platform evaluates skills,
+                    experience, and fit.
+                </p>
+
+            </article>
+
+            <article class="step">
+
+                <div class="step-number">3</div>
+
+                <h3>Interview</h3>
+
+                <p>
+                    Recruiters schedule interviews
+                    and collect feedback.
+                </p>
+
+            </article>
+
+            <article class="step">
+
+                <div class="step-number">4</div>
+
+                <h3>Hire</h3>
+
+                <p>
+                    Select the right candidate
+                    and complete the process.
+                </p>
+
+            </article>
+
         </div>
-      </div>
-    </section>
 
-    <!-- Pricing -->
-    <section id="pricing" class="section">
-      <div class="container">
+    </div>
+
+</section>
+
+<!-- About Us -->
+
+<section id="about" class="section">
+
+    <div class="container">
+
         <div class="section-head">
-          <h2>Simple monthly pricing</h2>
 
-          <p>Activate full dashboard access with one affordable subscription.</p>
+            <h2>About VentrixCarros</h2>
+
+            <p>
+                This page is reserved for the company introduction.
+            </p>
+
+            <p>
+                <strong>Company information</strong>
+            </p>
+
+            <p>
+                About Us content will be added here
+                after it is provided by the manager.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Pricing -->
+
+<section id="pricing" class="section">
+
+    <div class="container">
+
+        <div class="section-head">
+
+            <h2>Simple monthly pricing</h2>
+
+            <p>
+                Activate full dashboard access
+                with one affordable subscription.
+            </p>
+
         </div>
 
         <div class="price-card">
-          <span>Company Plan</span>
 
-          <div class="price">₹499</div>
-          <div class="price-period">per month</div>
+            <span>Company Plan</span>
 
-          <ul class="price-list">
-            <li>Full company dashboard access</li>
-            <li>Unlimited job postings</li>
-            <li>AI job description generator</li>
-            <li>AI candidate screening</li>
-            <li>Interview management</li>
-            <li>Analytics dashboard</li>
-          </ul>
+            <div class="price">₹499</div>
 
-          <a href="signup.html" class="btn btn-light">Choose ₹499 / Month</a>
+            <div class="price-period">per month</div>
+
+            <ul class="price-list">
+
+                <li>Full company dashboard access</li>
+
+                <li>Unlimited job postings</li>
+
+                <li>AI job description generator</li>
+
+                <li>AI candidate screening</li>
+
+                <li>Interview management</li>
+
+                <li>Analytics dashboard</li>
+
+            </ul>
+
+            <a href="signup.html"
+               class="btn btn-light">
+
+                Choose ₹499 / Month
+
+            </a>
+
         </div>
-      </div>
-    </section>
 
-    <!-- CTA -->
-    <section class="final-cta">
-      <div class="container">
+    </div>
+
+</section>
+
+<!-- Final CTA -->
+
+<section class="final-cta">
+
+    <div class="container">
+
         <h2>Start hiring smarter today</h2>
 
         <p>
-          Create your company account, activate your subscription, and manage
-          your complete hiring workflow with AI.
+            Create your company account, activate your
+            subscription, and manage your complete
+            hiring workflow with AI.
         </p>
 
-        <a href="signup.html" class="btn btn-primary">Get started now</a>
-      </div>
-    </section>
-  </main>
+        <a href="signup.html"
+           class="btn btn-primary">
 
-  <!-- Footer -->
-  <footer class="footer">
+            Get started now
+
+        </a>
+
+    </div>
+
+</section>
+
+</main>
+
+<!-- Footer -->
+
+<footer class="footer">
+
     <div class="container footer-inner">
-      <p>© 2026 VentrixCarros. All rights reserved.</p>
 
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms</a>
-        <a href="#">Support</a>
-      </div>
+        <p>
+            © 2026 VentrixCarros. All rights reserved.
+        </p>
+
+        <div class="footer-links">
+
+            <a href="#">Privacy Policy</a>
+
+            <a href="#">Terms</a>
+
+            <a href="#">Support</a>
+
+        </div>
+
     </div>
-  </footer>
 
-  <!-- Feature Account Popup -->
-<div class="feature-popup-overlay" id="featurePopup">
-  <div class="feature-popup">
-    <h3>Create your company account</h3>
+</footer>
 
-    <p>
-      Create your company account to access this VentrixCarros feature.
-    </p>
+<!-- Feature Account Popup -->
 
-    <div class="feature-popup-actions">
-      <button class="feature-popup-close" id="featurePopupClose">
-        Cancel
-      </button>
+<div class="feature-popup-overlay"
+     id="featurePopup">
 
-      <a href="signup.html" class="feature-popup-signup">
-        Create account
-      </a>
+    <div class="feature-popup">
+
+        <h3>Create your company account</h3>
+
+        <p>
+            Create your company account to access
+            this VentrixCarros feature.
+        </p>
+
+        <div class="feature-popup-actions">
+
+            <button
+                class="feature-popup-close"
+                id="featurePopupClose">
+
+                Cancel
+
+            </button>
+
+            <a href="signup.html"
+               class="feature-popup-signup">
+
+                Create account
+
+            </a>
+
+        </div>
+
     </div>
-  </div>
+
 </div>
 
-  <script>
-    window.addEventListener("DOMContentLoaded", () => {
-      const loadingScreen = document.getElementById("loadingScreen");
-      const progressFill = document.getElementById("progressFill");
-      const loadingPercent = document.getElementById("loadingPercent");
-      const loadingStatus = document.getElementById("loadingStatus");
+<script src="config.js"></script>
 
-      const messages = [
+<!-- Desktop and Mobile Background Video Script -->
+
+<script>
+
+(function () {
+
+    const video = document.getElementById(
+        "heroBackgroundVideo"
+    );
+
+    const mobile = window.matchMedia(
+        "(max-width: 768px)"
+    );
+
+    function updateVideo() {
+
+        const videoPath = mobile.matches
+            ? "./assets/home-hero-mobile.mp4"
+            : "./assets/home-hero.mp4";
+
+        if (video.getAttribute("src") !== videoPath) {
+
+            video.src = videoPath;
+
+            video.muted = true;
+
+            video.load();
+
+            video.play().catch(() => {});
+
+        }
+
+    }
+
+    updateVideo();
+
+    mobile.addEventListener("change", updateVideo);
+
+})();
+
+</script>
+
+<!-- Loading Screen Script -->
+
+<script>
+
+window.addEventListener("DOMContentLoaded", () => {
+
+    const loadingScreen =
+        document.getElementById("loadingScreen");
+
+    const progressFill =
+        document.getElementById("progressFill");
+
+    const loadingPercent =
+        document.getElementById("loadingPercent");
+
+    const loadingStatus =
+        document.getElementById("loadingStatus");
+
+    const messages = [
+
         "Initialising platform",
+
         "Loading recruitment modules",
+
         "Preparing AI screening",
+
         "Connecting dashboard",
+
         "Almost ready"
-      ];
 
-      let progress = 0;
-      let messageIndex = 0;
+    ];
 
-      const loadingInterval = setInterval(() => {
+    let progress = 0;
+
+    let messageIndex = 0;
+
+    const loadingInterval = setInterval(() => {
+
         progress += Math.random() * 12 + 6;
 
         if (progress >= 100) {
-          progress = 100;
-          clearInterval(loadingInterval);
 
-          loadingStatus.textContent = "Welcome to VentrixCarros";
+            progress = 100;
 
-          setTimeout(() => {
-            loadingScreen.classList.add("hidden");
-          }, 700);
+            clearInterval(loadingInterval);
+
+            loadingStatus.textContent =
+                "Welcome to VentrixCarros";
+
+            setTimeout(() => {
+
+                loadingScreen.classList.add("hidden");
+
+            }, 700);
+
         }
 
         progressFill.style.width = progress + "%";
-        loadingPercent.textContent = Math.floor(progress) + "%";
+
+        loadingPercent.textContent =
+            Math.floor(progress) + "%";
 
         const nextMessage = Math.floor(progress / 20);
 
-        if (nextMessage < messages.length && nextMessage !== messageIndex) {
-          messageIndex = nextMessage;
-          loadingStatus.textContent = messages[messageIndex];
+        if (
+            nextMessage < messages.length &&
+            nextMessage !== messageIndex
+        ) {
+
+            messageIndex = nextMessage;
+
+            loadingStatus.textContent =
+                messages[messageIndex];
+
         }
-      }, 260);
-    });
-  </script>
 
-  <!-- Ventrix AI Chatbot -->
-<div class="ventrix-chatbot">
+    }, 260);
 
-  <button class="chatbot-button" id="chatbotButton" aria-label="Open Ventrix AI">
-    <span class="chatbot-icon">✦</span>
-  </button>
+});
 
-  <div class="chatbot-window" id="chatbotWindow">
+</script>
 
-    <div class="chatbot-header">
-      <div class="chatbot-brand">
-        <div class="chatbot-avatar">V</div>
-        <div>
-          <strong>Ventrix AI</strong>
-          <span>Recruitment Assistant</span>
-        </div>
-      </div>
+<!-- Feature Popup Script -->
 
-      <button class="chatbot-close" id="chatbotClose">×</button>
-    </div>
-
-    <div class="chatbot-messages" id="chatbotMessages">
-      <div class="bot-message">
-        👋 Hi! I'm Ventrix AI.<br>
-        How can I help you today?
-      </div>
-
-      <div class="chatbot-options">
-  <button onclick="botReply('Find Jobs')">Find Jobs</button>
-  <button onclick="botReply('My Application')">My Application</button>
-  <button onclick="botReply('AI Recruitment')">AI Recruitment</button>
-  <button onclick="botReply('Talk to Us')">Talk to Us</button>
-  <button onclick="botReply('Raise a Query')">Raise a Query</button>
-  <button onclick="botReply('View My Tickets')">View My Tickets</button>
-</div>
-    </div>
-
-    <div class="chatbot-input-area">
-      <input type="text" id="chatbotInput" placeholder="Type your message...">
-      <button id="chatbotSend">➤</button>
-    </div>
-
-  </div>
-</div>
-
-
-  <script src="config.js"></script>
 <script>
 
-const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
+document.addEventListener("DOMContentLoaded", () => {
 
-const chatbotButton = document.getElementById("chatbotButton");
-const chatbotWindow = document.getElementById("chatbotWindow");
-const chatbotClose = document.getElementById("chatbotClose");
-const chatbotInput = document.getElementById("chatbotInput");
-const chatbotSend = document.getElementById("chatbotSend");
-const chatbotMessages = document.getElementById("chatbotMessages");
+    const featureCards =
+        document.querySelectorAll(".feature-card");
 
-chatbotButton.addEventListener("click", function () {
-  chatbotWindow.classList.toggle("open");
-});
+    const featurePopup =
+        document.getElementById("featurePopup");
 
-chatbotClose.addEventListener("click", function () {
-  chatbotWindow.classList.remove("open");
-});
+    const featurePopupClose =
+        document.getElementById("featurePopupClose");
 
-function addUserMessage(text) {
-  const message = document.createElement("div");
-  message.className = "user-message";
-  message.textContent = text;
-  chatbotMessages.appendChild(message);
-  chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
-}
+    featureCards.forEach((card) => {
 
-function addBotMessage(text) {
-  const message = document.createElement("div");
-  message.className = "bot-message";
-  message.innerHTML = text;
-  chatbotMessages.appendChild(message);
-  chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
-}
+        card.addEventListener("click", () => {
 
-function escapeChatText(value) {
-  const div = document.createElement("div");
-  div.textContent = String(value ?? "");
-  return div.innerHTML;
-}
+            featurePopup.classList.add("show");
 
-function getAuthToken() {
-  return localStorage.getItem("ventrixcarrosToken");
-}
+        });
 
-// RAISE A QUERY FORM
-function showQueryForm() {
-  const container = document.createElement("div");
-  container.className = "bot-message";
-
-  container.innerHTML = `
-    <strong>Raise a Customer Support Query</strong>
-
-    <form id="chatSupportForm" style="display:flex;flex-direction:column;gap:9px;margin-top:12px;">
-
-      <input name="customer_name" type="text"
-        placeholder="Full Name" maxlength="150" required
-        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
-
-      <input name="email" type="email"
-        placeholder="Email Address" required
-        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
-
-      <input name="phone_number" type="tel"
-        placeholder="Mobile Number" maxlength="20" required
-        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
-
-      <select name="category" required
-        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
-        <option value="">Select Query Category</option>
-        <option>General Enquiry</option>
-        <option>Technical Issue</option>
-        <option>Account / Login Issue</option>
-        <option>Subscription / Payment</option>
-        <option>Job / Application Related</option>
-        <option>Other</option>
-      </select>
-
-      <input name="subject" type="text"
-        placeholder="Subject" maxlength="200" required
-        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;">
-
-      <textarea name="description"
-        placeholder="Describe your issue (minimum 10 characters)"
-        minlength="10" maxlength="5000" rows="4" required
-        style="width:100%;padding:10px;border:1px solid #ccc;border-radius:7px;"></textarea>
-
-      <button type="submit"
-        style="padding:11px;background:#2457d6;color:white;border:0;border-radius:7px;cursor:pointer;">
-        Submit Query
-      </button>
-
-      <p class="chat-support-status" style="margin:0;font-size:13px;"></p>
-    </form>
-  `;
-
-  chatbotMessages.appendChild(container);
-  chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
-
-  const form = container.querySelector("#chatSupportForm");
-  const status = container.querySelector(".chat-support-status");
-  const button = form.querySelector("button");
-
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    if (!form.reportValidity()) return;
-
-    const data = new FormData(form);
-
-    const payload = {
-      customer_name: data.get("customer_name").trim(),
-      email: data.get("email").trim(),
-      phone_number: data.get("phone_number").trim(),
-      category: data.get("category"),
-      subject: data.get("subject").trim(),
-      description: data.get("description").trim()
-    };
-
-    button.disabled = true;
-    button.textContent = "Submitting...";
-    status.textContent = "Submitting your query...";
-
-    try {
-      const headers = {
-        "Content-Type": "application/json"
-      };
-
-      const token = getAuthToken();
-
-      if (token) {
-        headers.Authorization = "Bearer " + token;
-      }
-
-      const response = await fetch(`${API_BASE_URL}/support`, {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify(payload)
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success || !result.ticket_number) {
-        throw new Error(result.message || "Unable to submit your query.");
-      }
-
-      form.remove();
-
-      const success = document.createElement("div");
-      success.className = "bot-message";
-
-      const heading = document.createElement("strong");
-      heading.textContent = "Your query has been submitted successfully.";
-
-      const ticket = document.createElement("p");
-      ticket.textContent = "Ticket ID: " + result.ticket_number;
-
-      const message = document.createElement("p");
-      message.textContent = "Our support team will contact you.";
-
-      success.appendChild(heading);
-      success.appendChild(ticket);
-      success.appendChild(message);
-
-      chatbotMessages.appendChild(success);
-      chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
-
-    } catch (error) {
-      status.textContent = error.message || "Something went wrong. Please try again.";
-      status.style.color = "red";
-      button.disabled = false;
-      button.textContent = "Submit Query";
-    }
-  });
-}
-
-// VIEW MY TICKETS
-async function showMyTickets() {
-  const token = getAuthToken();
-
-  if (!token) {
-    addBotMessage(
-      'Please <a href="login.html">log in</a> to view your support tickets.'
-    );
-    return;
-  }
-
-  addBotMessage("Loading your support tickets...");
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/support/my-tickets`, {
-      headers: {
-        Authorization: "Bearer " + token
-      }
     });
 
-    const result = await response.json();
+    featurePopupClose.addEventListener("click", () => {
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Unable to load your tickets.");
-    }
+        featurePopup.classList.remove("show");
 
-    if (!result.tickets || result.tickets.length === 0) {
-      addBotMessage("You do not have any support queries linked to your account yet.");
-      return;
-    }
-
-    const box = document.createElement("div");
-    box.className = "bot-message";
-
-    const heading = document.createElement("strong");
-    heading.textContent = "Your Support Tickets";
-    box.appendChild(heading);
-
-    result.tickets.forEach(function (ticket) {
-      const item = document.createElement("div");
-      item.style.cssText =
-        "border:1px solid #ddd;padding:10px;margin-top:10px;border-radius:7px;";
-
-      const id = document.createElement("strong");
-      id.textContent = ticket.ticket_number || "Ticket #" + ticket.id;
-
-      const details = document.createElement("p");
-      details.textContent =
-        "Subject: " + ticket.subject +
-        " | Category: " + ticket.category +
-        " | Status: " + ticket.status +
-        " | Date: " + new Date(ticket.created_at).toLocaleDateString();
-
-      item.appendChild(id);
-      item.appendChild(details);
-
-      if (ticket.call_notes) {
-        const notes = document.createElement("p");
-        notes.textContent = "Support response: " + ticket.call_notes;
-        item.appendChild(notes);
-      }
-
-      box.appendChild(item);
     });
 
-    chatbotMessages.appendChild(box);
-    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    featurePopup.addEventListener("click", (event) => {
 
-  } catch (error) {
-    addBotMessage(escapeChatText(error.message));
-  }
-}
+        if (event.target === featurePopup) {
 
-// EXISTING CHATBOT RESPONSES
-function getBotResponse(text) {
-  const message = text.toLowerCase();
+            featurePopup.classList.remove("show");
 
-  if (message.includes("hello") || message.includes("hi") || message.includes("hey")) {
-    return "Hello! Welcome to VentrixCarros. How can I help you today?";
-  }
+        }
 
-  if (message.includes("job") || message.includes("jobs") || message.includes("vacancy")) {
-    return "VentrixCarros helps you discover job opportunities that match your skills and experience.";
-  }
+    });
 
-  if (message.includes("apply") || message.includes("application")) {
-    return "You can submit your application through the relevant job opportunity and track your progress.";
-  }
-
-  if (message.includes("ai") || message.includes("recruitment") || message.includes("screening")) {
-    return "Ventrix AI supports candidate screening, recruitment workflows and hiring insights.";
-  }
-
-  if (message.includes("interview")) {
-    return "Interviews can be managed through the VentrixCarros recruitment workflow.";
-  }
-
-  if (message.includes("candidate")) {
-    return "Candidate profiles help recruitment teams review skills, experience and application information.";
-  }
-
-  if (message.includes("dashboard")) {
-    return "The company dashboard gives recruiters an overview of applications, candidates and interviews.";
-  }
-
-  if (message.includes("price") || message.includes("pricing") || message.includes("cost")) {
-    return "You can view pricing options from the Pricing section of the website.";
-  }
-
-  if (message.includes("contact") || message.includes("support") || message.includes("help")) {
-    return "I'm here to help! Select Talk to Us or Raise a Query to contact our support team.";
-  }
-
-  if (message.includes("thank") || message.includes("thanks")) {
-    return "You're welcome! I'm always here if you need help.";
-  }
-
-  if (
-    message.includes("create account") ||
-    message.includes("create an account") ||
-    message.includes("signup") ||
-    message.includes("sign up") ||
-    message.includes("register") ||
-    message.includes("registration") ||
-    message.includes("new account")
-  ) {
-    return 'To create your VentrixCarros company account, click the <strong>Create company account</strong> button on the homepage.';
-  }
-
-  if (
-    message.includes("login") ||
-    message.includes("log in") ||
-    message.includes("sign in")
-  ) {
-    return 'To log in, visit our <a href="login.html">Login page</a>.';
-  }
-
-  return "I can help you with jobs, applications, candidates, AI recruitment, interviews and customer support. Select an option below or type your question.";
-}
-
-// CHATBOT OPTIONS
-function botReply(option) {
-  addUserMessage(option);
-
-  if (option === "Find Jobs") {
-    window.location.href = "jobs.html";
-    return;
-  }
-
-  if (option === "My Application") {
-    window.location.href = "applications.html";
-    return;
-  }
-
-  if (option === "Talk to Us") {
-    addBotMessage(
-      'You can submit your request through our <a href="customer-support.html">Customer Support page</a>, or select Raise a Query here.'
-    );
-    return;
-  }
-
-  if (option === "Raise a Query") {
-    showQueryForm();
-    return;
-  }
-
-  if (option === "View My Tickets") {
-    showMyTickets();
-    return;
-  }
-
-  setTimeout(function () {
-    addBotMessage(getBotResponse(option));
-  }, 500);
-}
-
-// SEND CHAT MESSAGE
-function sendMessage() {
-  const text = chatbotInput.value.trim();
-
-  if (!text) return;
-
-  addUserMessage(text);
-  chatbotInput.value = "";
-
-  setTimeout(function () {
-    addBotMessage(getBotResponse(text));
-  }, 500);
-}
-
-chatbotSend.addEventListener("click", sendMessage);
-
-chatbotInput.addEventListener("keydown", function (event) {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
 });
+
 </script>
 
 <!-- Mobile Navigation Script -->
+
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const menuToggle = document.getElementById("menuToggle");
-    const mobileNav = document.getElementById("mobileNav");
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const menuToggle =
+        document.getElementById("menuToggle");
+
+    const mobileNav =
+        document.getElementById("mobileNav");
 
     if (!menuToggle || !mobileNav) return;
 
     function closeMobileNav() {
-      mobileNav.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+        mobileNav.classList.remove("active");
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        menuToggle.setAttribute(
+            "aria-label",
+            "Open navigation menu"
+        );
+
     }
 
     menuToggle.addEventListener("click", () => {
-      const isOpen = mobileNav.classList.toggle("active");
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
-      menuToggle.setAttribute(
-        "aria-label",
-        isOpen ? "Close navigation menu" : "Open navigation menu"
-      );
+
+        const isOpen =
+            mobileNav.classList.toggle("active");
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+        );
+
     });
 
     mobileNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", closeMobileNav);
+
+        link.addEventListener("click", closeMobileNav);
+
     });
 
     document.addEventListener("click", (event) => {
-      if (
-        mobileNav.classList.contains("active") &&
-        !mobileNav.contains(event.target) &&
-        !menuToggle.contains(event.target)
-      ) {
-        closeMobileNav();
-      }
+
+        if (
+            mobileNav.classList.contains("active") &&
+            !mobileNav.contains(event.target) &&
+            !menuToggle.contains(event.target)
+        ) {
+
+            closeMobileNav();
+
+        }
+
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 1000) closeMobileNav();
+
+        if (window.innerWidth > 1000) {
+
+            closeMobileNav();
+
+        }
+
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMobileNav();
+
+        if (event.key === "Escape") {
+
+            closeMobileNav();
+
+        }
+
     });
-  });
+
+});
+
 </script>
 
 </body>

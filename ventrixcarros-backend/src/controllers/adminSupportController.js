@@ -1,4 +1,5 @@
 const SupportTicket = require("../models/SupportTicket");
+const SupportQuery = require("../models/SupportQuery");
 
 function createError(message, status) {
   const error = new Error(message);
@@ -8,20 +9,35 @@ function createError(message, status) {
 
 async function getTickets(req, res, next) {
   try {
-    const tickets = await SupportTicket.findAll({
-      order: [["created_at", "DESC"]],
-    });
+    const [tickets, queries] = await Promise.all([
+      SupportTicket.findAll({
+        order: [["created_at", "DESC"]],
+      }),
+      SupportQuery.findAll({
+        where: { support_ticket_id: null },
+      }),
+    ]);
 
     const stats = {
-      total: tickets.length,
-      open: tickets.filter((ticket) => ticket.status === "open").length,
-      in_progress: tickets.filter(
-        (ticket) => ticket.status === "in_progress"
-      ).length,
-      resolved: tickets.filter((ticket) => ticket.status === "resolved").length,
-      high_priority: tickets.filter(
-        (ticket) => ticket.priority === "high"
-      ).length,
+      total: tickets.length + queries.length,
+
+      open:
+        tickets.filter(t => t.status === "open").length +
+        queries.filter(q => q.status === "new").length,
+
+      in_progress:
+        tickets.filter(t => t.status === "in_progress").length +
+        queries.filter(q =>
+          ["contacted", "follow_up"].includes(q.status)
+        ).length,
+
+      resolved:
+        tickets.filter(t => t.status === "resolved").length +
+        queries.filter(q => q.status === "closed").length,
+
+      high_priority:
+        tickets.filter(t => t.priority === "high").length +
+        queries.filter(q => q.priority === "high").length,
     };
 
     res.json({ success: true, tickets, stats });

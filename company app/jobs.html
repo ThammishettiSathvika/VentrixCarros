@@ -220,39 +220,6 @@
       color: var(--deep-navy);
     }
 
-    .search-wrap {
-      flex: 1;
-      max-width: 420px;
-      position: relative;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 11px 16px 11px 38px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--deep-navy);
-      background: var(--white);
-      transition: 0.2s ease;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--electric-blue);
-      box-shadow: 0 0 0 4px rgba(44, 131, 248, 0.12);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      color: var(--muted);
-    }
-
     .nav-right {
       display: flex;
       align-items: center;
@@ -511,6 +478,7 @@
 
     .actions-right {
       display: flex;
+      align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
@@ -553,6 +521,32 @@
       transform: translateY(-2px);
     }
 
+    .btn-export {
+      border: 1px solid var(--deep-navy);
+      color: var(--white);
+      background: var(--deep-navy);
+      box-shadow: 0 8px 20px rgba(5, 10, 48, 0.14);
+    }
+
+    .btn-export:hover {
+      border-color: var(--royal-blue);
+      background: var(--royal-blue);
+      transform: translateY(-2px);
+    }
+
+    .btn-ai-generator {
+      border: 1px solid rgba(44, 131, 248, 0.45);
+      color: var(--royal-blue);
+      background: var(--white);
+    }
+
+    .btn-ai-generator:hover {
+      border-color: var(--electric-blue);
+      color: var(--deep-navy);
+      background: rgba(44, 131, 248, 0.06);
+      transform: translateY(-2px);
+    }
+
     /* Filters bar */
     .filters-bar {
       display: flex;
@@ -561,7 +555,6 @@
       margin-bottom: 18px;
     }
 
-    .filter-input,
     .filter-select {
       padding: 10px 14px;
       border: 1px solid var(--line);
@@ -573,11 +566,6 @@
       transition: 0.2s ease;
     }
 
-    .filter-input {
-      width: 220px;
-    }
-
-    .filter-input:focus,
     .filter-select:focus {
       outline: none;
       border-color: var(--electric-blue);
@@ -741,24 +729,75 @@
         flex-direction: column;
       }
 
-      .filter-input,
       .filter-select {
         width: 100%;
       }
 
-      .search-wrap {
-        order: 3;
-        max-width: 100%;
-        margin: 10px 0 0;
+      .actions-right {
         width: 100%;
+        align-items: stretch;
+      }
+
+      .actions-right .btn {
+        flex: 1 1 100%;
       }
 
       .topbar-inner {
         flex-wrap: wrap;
       }
     }
+    /* Company logo in job listings */
+.job-company-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.job-company-logo {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.job-company-logo img {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.job-company-logo span {
+  font-size: 24px;
+}
+
+.job-company-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.job-company-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  margin: 4px 0;
+}
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 
 <body>
@@ -934,11 +973,6 @@
           <div class="page-title">Jobs</div>
         </div>
 
-        <div class="search-wrap">
-          <span class="search-icon">🔎</span>
-          <input class="search-input" type="text" placeholder="Search jobs..." />
-        </div>
-
         <div class="nav-right">
           <button class="icon-btn" id="notificationButton" title="Notifications">🔔</button>
 
@@ -1008,19 +1042,13 @@
           </div>
 
           <div class="actions-right">
-            <button class="btn btn-outline" id="exportJobsButton">📥 Export jobs</button>
+            <button class="btn btn-export" id="exportJobsButton">📥 Export jobs</button>
+            <a class="btn btn-ai-generator" href="ai-recruitment.html#job-description-generator">AI Job Description Generator</a>
             <button class="btn btn-primary" id="postJobButton">➕ Post new job</button>
           </div>
         </div>
 
         <div class="filters-bar reveal-up delay-1">
-          <input
-            class="filter-input"
-            type="text"
-            id="jobSearchInput"
-            placeholder="Search by title or location..."
-          />
-
           <select class="filter-select" id="jobStatusFilter">
             <option>All statuses</option>
             <option>Active</option>
@@ -1073,8 +1101,6 @@
     const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
     const token = localStorage.getItem("ventrixcarrosToken");
     const jobsTableBody = document.getElementById("jobsTableBody");
-    const topSearchInput = document.querySelector(".topbar .search-input");
-const jobSearchInput = document.getElementById("jobSearchInput");
     let companyJobs = [];
 
     function logOut() {
@@ -1107,7 +1133,6 @@ const jobSearchInput = document.getElementById("jobSearchInput");
     }
 
     function renderJobs() {
-      const search = document.getElementById("jobSearchInput").value.trim().toLowerCase();
       const statusFilter = document.getElementById("jobStatusFilter").value.toLowerCase();
       const locationFilter = document.getElementById("jobLocationFilter").value.toLowerCase();
       const typeFilter = document.getElementById("jobTypeFilter").value.toLowerCase();
@@ -1116,10 +1141,8 @@ const jobSearchInput = document.getElementById("jobSearchInput");
         const status = String(job.status || "").toLowerCase();
         const location = String(job.location || "").toLowerCase();
         const type = formatJobType(job.job_type).toLowerCase();
-        const matchesSearch = `${job.title || ""} ${location}`.toLowerCase().includes(search);
 
-        return matchesSearch &&
-          (statusFilter === "all statuses" || status === statusFilter) &&
+        return (statusFilter === "all statuses" || status === statusFilter) &&
           (locationFilter === "all locations" || location === locationFilter) &&
           (typeFilter === "all job types" || type === typeFilter);
       });
@@ -1155,9 +1178,29 @@ const jobSearchInput = document.getElementById("jobSearchInput");
 
         return `<tr>
           <td>
-            <span class="job-title">${escapeHTML(job.title)}</span>
-            <span class="job-meta">${escapeHTML(details || job.description || "")}</span>
-          </td>
+  <div class="job-company-row">
+    <div class="job-company-logo">
+      ${
+        /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(job.company?.logo_data || "")
+          ? `<img src="${escapeHTML(job.company.logo_data)}"
+                  alt="${escapeHTML(job.company.name)} logo"
+                  onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+             <span hidden>&#127970;</span>`
+          : `<span>&#127970;</span>`
+      }
+    </div>
+
+    <div class="job-company-info">
+      <span class="job-title">${escapeHTML(job.title)}</span>
+      <span class="job-company-name">
+        ${escapeHTML(job.company?.name || "")}
+      </span>
+      <span class="job-meta">
+        ${escapeHTML(details || job.description || "")}
+      </span>
+    </div>
+  </div>
+</td>
           <td><span class="status-pill ${statusClass}">${escapeHTML(statusLabel)}</span></td>
           <td>${escapeHTML(job.location || "—")}</td>
           <td>${escapeHTML(formatJobType(job.job_type))}</td>
@@ -1243,18 +1286,6 @@ const jobSearchInput = document.getElementById("jobSearchInput");
       .addEventListener("click", () => {
         window.location.href = "job-posting.html";
       });
-
-    jobSearchInput.addEventListener("input", () => {
-  if (topSearchInput) topSearchInput.value = jobSearchInput.value;
-  renderJobs();
-});
-
-if (topSearchInput) {
-  topSearchInput.addEventListener("input", () => {
-    jobSearchInput.value = topSearchInput.value;
-    renderJobs();
-  });
-}
 
 ["jobStatusFilter", "jobLocationFilter", "jobTypeFilter"].forEach((id) => {
   document.getElementById(id).addEventListener("change", renderJobs);

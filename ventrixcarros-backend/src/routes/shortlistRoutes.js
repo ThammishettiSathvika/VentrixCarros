@@ -2,6 +2,7 @@ const express = require("express");
 const { body, param, validationResult } = require("express-validator");
 const authenticateToken = require("../middleware/auth");
 const allowRoles = require("../middleware/roles");
+const requireActiveSubscription = require("../middleware/requireActiveSubscription");
 const shortlistController = require("../controllers/shortlistController");
 
 const router = express.Router();
@@ -25,10 +26,15 @@ function rejectInvalidInput(req, res, next) {
 
 router.use(authenticateToken, allowRoles("recruiter"));
 
-router.get("/", shortlistController.listShortlist);
+router.get(
+  "/",
+  requireActiveSubscription,
+  shortlistController.listShortlist
+);
 
 router.post(
   "/jobs/:jobId",
+  requireActiveSubscription,
   [
     param("jobId").isInt({ min: 1 }).withMessage("Job ID must be a positive number."),
     body("candidateId")

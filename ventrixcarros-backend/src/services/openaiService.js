@@ -1,5 +1,16 @@
 const getOpenAIClient = require("../config/openaiClient");
 
+let quotaUnavailable = false;
+
+function isQuotaError(error) {
+  const code = error.code || error.type || error.error?.code;
+  return error.status === 429 || code === "insufficient_quota";
+}
+
+function isQuotaUnavailable() {
+  return quotaUnavailable;
+}
+
 async function generateText(instructions, input, maxOutputTokens = 1200) {
   const client = getOpenAIClient();
 
@@ -9,6 +20,9 @@ async function generateText(instructions, input, maxOutputTokens = 1200) {
       instructions,
       input: typeof input === "string" ? input : JSON.stringify(input),
       max_output_tokens: maxOutputTokens,
+      }, {
+  timeout: 30000,
+  maxRetries: 0,
     });
 
     const text = response.output_text?.trim();
@@ -16,19 +30,23 @@ async function generateText(instructions, input, maxOutputTokens = 1200) {
     if (!text) {
       const error = new Error("OpenAI returned an empty response.");
       error.status = 502;
+      error.provider = "openai";
       throw error;
     }
 
     return text;
   } catch (error) {
-    if (error.status) throw error;
+    if (error.provider === "openai") throw error;
 
-    console.error("OpenAI request failed:", error.message);
+    if (isQuotaError(error)) quotaUnavailable = true;
+    console.error("OpenAI request failed.");
 
     const apiError = new Error(
       "OpenAI could not complete the request. Check your API key, billing, and model settings."
     );
-    apiError.status = 502;
+    apiError.status = error.status === 429 ? 429 : 502;
+    apiError.provider = "openai";
+    if (isQuotaError(error)) apiError.code = "insufficient_quota";
     throw apiError;
   }
 }
@@ -53,9 +71,12 @@ async function generateJSON(
           type: "json_schema",
           name: schemaName,
           strict: true,
-          schema,
+                    schema,
         },
       },
+    }, {
+      timeout: 30000,
+      maxRetries: 0,
     });
 
     const text = response.output_text?.trim();
@@ -63,19 +84,23 @@ async function generateJSON(
     if (!text) {
       const error = new Error("OpenAI returned an empty response.");
       error.status = 502;
+      error.provider = "openai";
       throw error;
     }
 
     return JSON.parse(text);
   } catch (error) {
-    if (error.status) throw error;
+    if (error.provider === "openai") throw error;
 
-    console.error("OpenAI structured request failed:", error.message);
+    if (isQuotaError(error)) quotaUnavailable = true;
+    console.error("OpenAI structured request failed.");
 
     const apiError = new Error(
       "OpenAI could not complete the request. Check your API key, billing, and model settings."
     );
-    apiError.status = 502;
+    apiError.status = error.status === 429 ? 429 : 502;
+    apiError.provider = "openai";
+    if (isQuotaError(error)) apiError.code = "insufficient_quota";
     throw apiError;
   }
 }
@@ -83,4 +108,5 @@ async function generateJSON(
 module.exports = {
   generateText,
   generateJSON,
+  isQuotaUnavailable,
 };

@@ -38,7 +38,7 @@ async function screenCandidateResume(req, res, next) {
 
 async function generateJobDescription(req, res, next) {
   try {
-    const description = await aiToolsService.generateJobDescription(
+    const result = await aiToolsService.generateJobDescription(
       req.user.id,
       {
         ...req.body,
@@ -46,7 +46,20 @@ async function generateJobDescription(req, res, next) {
       }
     );
 
-    res.json({ success: true, description });
+    res.json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function generateEmailDraft(req, res, next) {
+  try {
+    const draft = await aiToolsService.generateEmailDraft(
+      req.user.id,
+      req.body
+    );
+
+    res.json({ success: true, draft });
   } catch (error) {
     next(error);
   }
@@ -107,6 +120,7 @@ module.exports = {
   screenCandidates,
   screenCandidateResume,
   generateJobDescription,
+  generateEmailDraft,
   generateInterviewQuestions,
   analyzeSkillGap,
   checkJobDescriptionBias,

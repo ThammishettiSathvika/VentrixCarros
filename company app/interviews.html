@@ -228,10 +228,8 @@
     }
 
     .search-wrap {
-      position: relative;
-      flex: 1;
-      max-width: 420px;
-    }
+  display: none !important;
+}
 
     .search-input {
       width: 100%;
@@ -801,6 +799,45 @@
   grid-column: 1 / -1;
 }
 
+.email-generator-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.email-generator-grid .field-wide {
+  grid-column: 1 / -1;
+}
+
+.email-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.email-generator-status {
+  min-height: 1.6em;
+  margin-top: 12px;
+}
+
+.email-generator-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 20px;
+  overflow: auto;
+  color: var(--deep-navy);
+  background: var(--bg);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.email-generator-dialog::backdrop {
+  background: rgba(5, 10, 48, 0.55);
+  backdrop-filter: blur(3px);
+}
+
     .field {
       display: grid;
       gap: 6px;
@@ -894,7 +931,8 @@
 
       .stats-grid,
       .interview-grid,
-      .schedule-grid {
+      .schedule-grid,
+      .email-generator-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
@@ -916,16 +954,52 @@
 
       .stats-grid,
       .interview-grid,
-      .schedule-grid {
+      .schedule-grid,
+      .email-generator-grid {
         grid-template-columns: 1fr;
+      }
+
+      .email-generator-grid .field-wide {
+        grid-column: auto;
       }
 
       .filter-reset {
         margin-left: 0;
       }
     }
+    .gmail-btn {
+  background: #ffffff;
+  color: #344054;
+  border: 1px solid #dce2ee;
+  box-shadow: 0 4px 12px rgba(5, 10, 48, 0.06);
+  transition: all 0.25s ease;
+}
+
+.gmail-btn:hover {
+  background: #fef2f2;
+  color: #ea4335;
+  border-color: #ea4335;
+  transform: translateY(-2px);
+}
+
+.email-actions .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.email-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -935,7 +1009,7 @@
     </div>
 
     <nav class="nav-list">
-      <a href="dashboard.html" class="nav-item active">
+      <a href="dashboard.html" class="nav-item">
         <span class="nav-icon">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="3" width="7" height="7" rx="1"></rect>
@@ -999,7 +1073,7 @@
 </span>
         Shortlisted
       </a>
-      <a href="interviews.html" class="nav-item">
+      <a href="interviews.html" class="nav-item active">
         <span class="nav-icon">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="8" y="3" width="8" height="12" rx="4"></rect>
@@ -1148,8 +1222,8 @@
           </div>
 
           <div class="head-actions">
-            <button id="scheduleFocusButton" class="btn btn-primary">
-              ➕ Schedule interview
+            <button id="emailGeneratorOpenButton" class="btn btn-primary" type="button">
+              AI Email Generator
             </button>
 
             <button id="exportButton" class="btn btn-outline">
@@ -1189,7 +1263,6 @@
                 Create an interview slot for a shortlisted candidate
               </p>
             </div>
-
             <span class="pill pill-upcoming">Connected</span>
           </div>
 
@@ -1206,6 +1279,68 @@
             <button class="btn btn-primary" id="scheduleSubmit" type="submit" style="margin-top:14px;">Schedule interview</button>
           </form>
         </section>
+
+        <dialog id="emailGeneratorDialog" class="email-generator-dialog" aria-labelledby="emailGeneratorTitle">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" id="emailGeneratorTitle">AI Email Generator</h2>
+                <p class="panel-sub">Describe the message, review the draft, and send when ready.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="closeEmailGeneratorButton" type="button">Close</button>
+            </div>
+
+            <div class="email-generator-grid">
+              <div class="field field-wide">
+                <label for="emailApplicationSelect">Candidate and job (optional)</label>
+                <select id="emailApplicationSelect">
+                  <option value="">Write without candidate context</option>
+                </select>
+              </div>
+              <div class="field field-wide">
+                <label for="emailPrompt">Describe the email you want</label>
+                <textarea id="emailPrompt" maxlength="2000" placeholder="For example: Inform the candidate that they have been shortlisted for the Software Developer position." required></textarea>
+              </div>
+              <div class="field">
+                <label for="emailRecipient">Recipient email</label>
+                <input id="emailRecipient" type="email" maxlength="254" autocomplete="email" placeholder="candidate@example.com" required />
+              </div>
+              <div class="field">
+                <label for="emailSubject">Email subject</label>
+                <input id="emailSubject" type="text" maxlength="200" placeholder="Generated subject" required />
+              </div>
+              <div class="field field-wide">
+                <label for="emailBody">Email body</label>
+                <textarea id="emailBody" maxlength="12000" rows="9" placeholder="The generated email will appear here. You can edit it before sending." required></textarea>
+              </div>
+            </div>
+            <p id="emailGeneratorStatus" class="panel-sub email-generator-status" role="status" aria-live="polite"></p>
+            <div class="email-actions">
+  <button class="btn btn-primary" id="generateEmailButton" type="button">
+    Generate Email
+  </button>
+
+  <button class="btn btn-outline" id="copyEmailButton" type="button">
+    Copy Email
+  </button>
+
+  <button class="btn gmail-btn" id="openGmailButton" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M2 6v14h4V9z"/>
+      <path fill="#34A853" d="M18 9v11h4V6z"/>
+      <path fill="#EA4335" d="M6 9l6 5 6-5V4l-6 5-6-5z"/>
+      <path fill="#C5221F" d="M2 6l4 3V4L4 2 2 4z"/>
+      <path fill="#FBBC04" d="M18 4v5l4-3V4l-2-2z"/>
+    </svg>
+    Open Gmail
+  </button>
+
+  <button class="btn btn-primary" id="sendEmailButton" type="button">
+    Send Email
+  </button>
+</div>
+          </section>
+        </dialog>
       </div>
     </main>
   </div>
@@ -1223,9 +1358,20 @@
     const applicationSelect = document.getElementById("applicationSelect");
     const formMessage = document.getElementById("formMessage");
     const scheduleSubmit = document.getElementById("scheduleSubmit");
+    const emailGeneratorDialog = document.getElementById("emailGeneratorDialog");
+    const emailApplicationSelect = document.getElementById("emailApplicationSelect");
+    const emailPrompt = document.getElementById("emailPrompt");
+    const emailRecipient = document.getElementById("emailRecipient");
+    const emailSubject = document.getElementById("emailSubject");
+    const emailBody = document.getElementById("emailBody");
+    const emailGeneratorStatus = document.getElementById("emailGeneratorStatus");
+    const generateEmailButton = document.getElementById("generateEmailButton");
+    const sendEmailButton = document.getElementById("sendEmailButton");
     let interviews = [];
     let applications = [];
     let shortlistEntries = [];
+    let lastGeneratedEmail = null;
+    let lastGeneratedApplicationId = null;
 
     function logout() {
       localStorage.removeItem("ventrixcarrosToken");
@@ -1280,6 +1426,15 @@
       }).join("");
       if (!eligible.length) applicationSelect.innerHTML = '<option value="">No shortlisted applicants available</option>';
     }
+    function populateEmailApplicationSelect() {
+      emailApplicationSelect.innerHTML =
+        '<option value="">Write without candidate context</option>' +
+        applications.map((application) => {
+          const candidate = getNested(application, "candidate", "Candidate");
+          const job = getNested(application, "job", "Job");
+          return `<option value="${Number(application.id)}">${escapeHTML(candidate.name || "Candidate")} — ${escapeHTML(job.title || "Job")}</option>`;
+        }).join("");
+    }
     function populateRoleFilter() {
       const previous = roleFilter.value;
       const roles = [...new Set(interviews.map((item) => getJob(item).title).filter(Boolean))].sort();
@@ -1331,7 +1486,7 @@
         interviews = Array.isArray(interviewData.interviews) ? interviewData.interviews : [];
         applications = Array.isArray(applicationData.applications) ? applicationData.applications : [];
         shortlistEntries = Array.isArray(shortlistData.entries) ? shortlistData.entries : [];
-        renderStats(); populateRoleFilter(); populateApplicationSelect(); renderInterviews();
+        renderStats(); populateRoleFilter(); populateApplicationSelect(); populateEmailApplicationSelect(); renderInterviews();
       } catch (error) {
         console.error("Could not load interviews:", error);
         emptyState.textContent = error.message || "Could not load interviews. Make sure the backend is running, then refresh.";
@@ -1363,7 +1518,287 @@
       } catch (error) { formMessage.textContent = error.message || "Could not schedule the interview."; formMessage.style.color = "#dc2626"; }
       finally { scheduleSubmit.disabled = false; scheduleSubmit.textContent = "Schedule interview"; }
     });
-    document.getElementById("scheduleFocusButton").addEventListener("click", () => document.getElementById("scheduleSection").scrollIntoView({ behavior: "smooth" }));
+    document.getElementById("emailGeneratorOpenButton").addEventListener("click", () => emailGeneratorDialog.showModal());
+    document.getElementById("closeEmailGeneratorButton").addEventListener("click", () => emailGeneratorDialog.close());
+    emailApplicationSelect.addEventListener("change", () => {
+      const application = applications.find(
+        (item) => Number(item.id) === Number(emailApplicationSelect.value)
+      );
+      emailRecipient.value = application
+        ? getNested(application, "candidate", "Candidate").email || ""
+        : "";
+      if (lastGeneratedEmail) {
+        emailGeneratorStatus.textContent =
+          "Candidate context changed. Generate a new draft before sending.";
+      }
+    });
+
+    function hasEditedGeneratedEmail() {
+      return lastGeneratedEmail && (
+        emailSubject.value !== lastGeneratedEmail.subject ||
+        emailBody.value !== lastGeneratedEmail.body
+      );
+    }
+
+    generateEmailButton.addEventListener("click", async () => {
+      if (!emailPrompt.reportValidity()) return;
+      if (!emailPrompt.value.trim()) {
+        emailGeneratorStatus.textContent = "Describe the email you want to generate.";
+        emailPrompt.focus();
+        return;
+      }
+      if (
+        hasEditedGeneratedEmail() &&
+        !window.confirm("You edited this email. Replace your changes with a new AI draft?")
+      ) return;
+
+      const applicationId = Number(emailApplicationSelect.value) || null;
+      const originalLabel = generateEmailButton.textContent;
+      generateEmailButton.disabled = true;
+      sendEmailButton.disabled = true;
+      generateEmailButton.textContent = "Generating…";
+      emailGeneratorStatus.textContent = "Generating a professional email draft…";
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/ai/email-draft`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            prompt: emailPrompt.value.trim(),
+            ...(applicationId ? { applicationId } : {}),
+          }),
+        });
+        const data = await readJSON(response);
+        if (response.status === 401) return logout();
+        if (!response.ok) {
+          throw new Error(data.message || "Could not generate the email.");
+        }
+        if (
+          typeof data.draft?.subject !== "string" ||
+          !data.draft.subject.trim() ||
+          typeof data.draft?.body !== "string" ||
+          !data.draft.body.trim()
+        ) {
+          throw new Error("The AI response did not contain a complete email draft.");
+        }
+
+        emailSubject.value = data.draft.subject;
+        emailBody.value = data.draft.body;
+        if (data.draft.recipientEmail) {
+          emailRecipient.value = data.draft.recipientEmail;
+        }
+        lastGeneratedEmail = {
+          subject: emailSubject.value,
+          body: emailBody.value,
+        };
+        lastGeneratedApplicationId = applicationId;
+        generateEmailButton.textContent = "Regenerate Email";
+        emailGeneratorStatus.textContent =
+          "Draft generated. Review and edit the subject and body before sending.";
+      } catch (error) {
+        emailGeneratorStatus.textContent =
+          error.message || "Email generation failed. Please try again.";
+      } finally {
+        generateEmailButton.disabled = false;
+        sendEmailButton.disabled = false;
+        if (!lastGeneratedEmail) generateEmailButton.textContent = originalLabel;
+      }
+    });
+
+    const openGmailButton = document.getElementById("openGmailButton");
+const copyEmailButton = document.getElementById("copyEmailButton");
+
+function validateEmailDraft() {
+  if (!token) {
+    emailGeneratorStatus.textContent = "Please log in first.";
+    return false;
+  }
+
+  if (generateEmailButton.disabled || sendEmailButton.disabled) {
+    emailGeneratorStatus.textContent =
+      "Please wait until the current operation finishes.";
+    return false;
+  }
+
+  if (!emailRecipient.reportValidity()) {
+    return false;
+  }
+
+  if (!emailSubject.value.trim()) {
+    emailGeneratorStatus.textContent = "Enter or generate an email subject.";
+    emailSubject.focus();
+    return false;
+  }
+
+  if (!emailBody.value.trim()) {
+    emailGeneratorStatus.textContent = "Generate or enter email content.";
+    emailBody.focus();
+    return false;
+  }
+
+  const applicationId = Number(emailApplicationSelect.value) || null;
+
+  if (
+    lastGeneratedEmail &&
+    String(lastGeneratedApplicationId || "") !==
+    String(applicationId || "")
+  ) {
+    emailGeneratorStatus.textContent =
+      "Candidate changed. Generate a new email draft first.";
+    return false;
+  }
+
+  if (applicationId) {
+    const application = applications.find(
+      item => Number(item.id) === applicationId
+    );
+
+    const candidateEmail = application
+      ? getNested(application, "candidate", "Candidate").email
+      : "";
+
+    if (
+      !candidateEmail ||
+      candidateEmail.trim().toLowerCase() !==
+      emailRecipient.value.trim().toLowerCase()
+    ) {
+      emailGeneratorStatus.textContent =
+        "Recipient does not match the selected candidate.";
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// Open Gmail with generated email details
+openGmailButton.addEventListener("click", () => {
+  if (!validateEmailDraft()) return;
+
+  const recipient = emailRecipient.value.trim();
+  const subject = emailSubject.value.trim();
+  const body = emailBody.value.trim();
+
+  const confirmed = window.confirm(
+    "Open this email in Gmail?\n\n" +
+    "To: " + recipient + "\n" +
+    "Subject: " + subject
+  );
+
+  if (!confirmed) return;
+
+  const gmailURL = new URL("https://mail.google.com/mail/");
+
+  gmailURL.searchParams.set("view", "cm");
+  gmailURL.searchParams.set("fs", "1");
+  gmailURL.searchParams.set("to", recipient);
+  gmailURL.searchParams.set("su", subject);
+  gmailURL.searchParams.set("body", body);
+
+  window.open(
+    gmailURL.toString(),
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+  emailGeneratorStatus.textContent =
+    "Gmail compose requested. Review the email in Gmail and click Send.";
+});
+
+// Copy generated email
+copyEmailButton.addEventListener("click", async () => {
+  if (!emailSubject.value.trim() || !emailBody.value.trim()) {
+    emailGeneratorStatus.textContent =
+      "Generate an email before copying.";
+    return;
+  }
+
+  const content =
+    "Subject: " + emailSubject.value.trim() +
+    "\n\n" + emailBody.value.trim();
+
+  try {
+    await navigator.clipboard.writeText(content);
+
+    emailGeneratorStatus.textContent =
+      "Email copied successfully.";
+  } catch (error) {
+    emailGeneratorStatus.textContent =
+      "Could not copy automatically. Please copy the email manually.";
+  }
+});
+    sendEmailButton.addEventListener("click", async () => {
+      if (!emailRecipient.reportValidity()) return;
+      if (!emailSubject.reportValidity() || !emailSubject.value.trim()) {
+        emailGeneratorStatus.textContent = "Enter an email subject.";
+        emailSubject.focus();
+        return;
+      }
+      if (!emailBody.reportValidity() || !emailBody.value.trim()) {
+        emailGeneratorStatus.textContent = "Enter an email body.";
+        emailBody.focus();
+        return;
+      }
+
+      const applicationId = Number(emailApplicationSelect.value) || null;
+      if (
+        lastGeneratedEmail &&
+        String(lastGeneratedApplicationId || "") !== String(applicationId || "")
+      ) {
+        emailGeneratorStatus.textContent =
+          "The selected candidate differs from the generated draft. Generate a new draft before sending.";
+        return;
+      }
+
+      const confirmation = [
+        "Send this email?",
+        `To: ${emailRecipient.value.trim()}`,
+        `Subject: ${emailSubject.value.trim()}`,
+        "",
+        "Email body:",
+        emailBody.value.trim(),
+      ].join("\n");
+      if (!window.confirm(confirmation)) return;
+
+      const originalLabel = sendEmailButton.textContent;
+      sendEmailButton.disabled = true;
+      generateEmailButton.disabled = true;
+      sendEmailButton.textContent = "Sending…";
+      emailGeneratorStatus.textContent = "Sending email…";
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/interviews/email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            ...(applicationId ? { applicationId } : {}),
+            email: emailRecipient.value.trim(),
+            subject: emailSubject.value.trim(),
+            body: emailBody.value.trim(),
+          }),
+        });
+        const data = await readJSON(response);
+        if (response.status === 401) return logout();
+        if (!response.ok) {
+          throw new Error(data.message || "Email delivery failed. Please try again.");
+        }
+        emailGeneratorStatus.textContent =
+          `Email sent successfully to ${emailRecipient.value.trim()}.`;
+      } catch (error) {
+        emailGeneratorStatus.textContent =
+          error.message || "Email delivery failed. Please try again.";
+      } finally {
+        sendEmailButton.disabled = false;
+        generateEmailButton.disabled = false;
+        sendEmailButton.textContent = originalLabel;
+      }
+    });
     [searchInput, statusFilter, roleFilter].forEach((control) => control.addEventListener(control === searchInput ? "input" : "change", renderInterviews));
     resetFilters.addEventListener("click", () => { searchInput.value = ""; statusFilter.value = ""; roleFilter.value = ""; renderInterviews(); });
     function csvCell(value) {

@@ -1202,7 +1202,43 @@
       return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     }
 
+    function restrictSubscriptionNavigation(subscription) {
+  const now = Date.now();
+
+  const isActive =
+    subscription &&
+    subscription.status === "active" &&
+    new Date(subscription.starts_at).getTime() <= now &&
+    new Date(subscription.ends_at).getTime() > now;
+
+  const allowedPages = [
+    "subscription.html",
+    "subscription-expired.html",
+    "payment.html"
+  ];
+
+  document.querySelectorAll("a[href]").forEach((link) => {
+    const href = link.getAttribute("href");
+
+    if (
+      link.id === "logoutLink" ||
+      link.classList.contains("profile-logout")
+    ) {
+      return;
+    }
+
+    const page = href.split("?")[0].split("#")[0];
+
+    if (
+      page.endsWith(".html") &&
+      !allowedPages.includes(page)
+    ) {
+      link.style.display = isActive ? "" : "none";
+    }
+  });
+}
     function renderCurrentSubscription(subscription) {
+      restrictSubscriptionNavigation(subscription);
       currentSubscription = subscription || null;
             const renewButton = document.getElementById("renewSubscriptionButton");
       const badge = document.getElementById("subscriptionStatus");
@@ -1566,22 +1602,44 @@ function downloadInvoice(paymentId) {
           sessionStorage.removeItem("ventrixcarrosOnboardingStep");
           sessionStorage.removeItem("ventrixcarrosPendingSignup");
 
-          showPageMessage(
-            "Payment verified. Your subscription is active.",
-            "success"
-          );
-
           try {
-            await Promise.all([
-              loadCurrentSubscription(),
-              loadBillingHistory(),
-            ]);
-          } catch (refreshError) {
-            showPageMessage(
-              "Payment was verified, but the page could not refresh. Refresh the page to see your subscription.",
-              "success"
-            );
-          }
+  const subscriptionData = await apiRequest(
+    "/subscriptions/current",
+    { cache: "no-store" }
+  );
+
+  const subscription = subscriptionData.subscription;
+  const now = Date.now();
+
+  const isActive =
+    subscription &&
+    subscription.status === "active" &&
+    new Date(subscription.starts_at).getTime() <= now &&
+    new Date(subscription.ends_at).getTime() > now;
+
+  if (!isActive) {
+    showPageMessage(
+      "Payment verified, but subscription activation is pending. Please refresh the page."
+    );
+    return;
+  }
+
+  renderCurrentSubscription(subscription);
+
+  showPageMessage(
+    "Subscription activated successfully. Redirecting to Dashboard...",
+    "success"
+  );
+
+  setTimeout(function () {
+    window.location.replace("dashboard.html");
+  }, 1500);
+
+} catch (refreshError) {
+  showPageMessage(
+    "Payment was verified, but subscription status could not be confirmed. Please refresh the page before attempting another payment."
+  );
+}
         } catch (error) {
           showPageMessage(
             error.message ||

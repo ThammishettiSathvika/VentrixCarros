@@ -2,6 +2,7 @@ const express = require("express");
 const { body, validationResult } = require("express-validator");
 const authenticateToken = require("../middleware/auth");
 const allowRoles = require("../middleware/roles");
+const requireActiveSubscription = require("../middleware/requireActiveSubscription");
 const aiController = require("../controllers/aiController");
 const multer = require("multer");
 
@@ -43,7 +44,11 @@ function rejectInvalidInput(req, res, next) {
   next();
 }
 
-const recruiterOnly = [authenticateToken, allowRoles("recruiter")];
+const recruiterOnly = [
+  authenticateToken,
+  allowRoles("recruiter"),
+  requireActiveSubscription,
+];
 
 router.post(
   "/screen",
@@ -87,17 +92,48 @@ router.post(
       .withMessage("Enter a job title.")
       .isLength({ max: 150 })
       .withMessage("Job title must be 150 characters or fewer."),
+    body("department")
+      .optional()
+      .isString()
+      .trim()
+      .isLength({ max: 100 })
+      .withMessage("Department must be 100 characters or fewer."),
     body("seniority").optional().isString().isLength({ max: 100 }),
     body("skills")
-      .isArray({ min: 1 })
-      .withMessage("Add at least one required skill."),
-    body("skills.*").isString().trim().notEmpty(),
+      .optional()
+      .isArray({ max: 30 })
+      .withMessage("Skills must be a list of at most 30 items."),
+    body("skills.*")
+      .optional()
+      .isString()
+      .trim()
+      .notEmpty()
+      .isLength({ max: 150 }),
     body("location").optional().isString().isLength({ max: 150 }),
     body("employmentType").optional().isString().isLength({ max: 50 }),
     body("extraDetails").optional().isString().isLength({ max: 2000 }),
   ],
   rejectInvalidInput,
   aiController.generateJobDescription
+);
+
+router.post(
+  "/email-draft",
+  ...recruiterOnly,
+  [
+    body("prompt")
+      .trim()
+      .notEmpty()
+      .withMessage("Describe the email you want to generate.")
+      .isLength({ max: 2000 })
+      .withMessage("Email prompt must be 2000 characters or fewer."),
+    body("applicationId")
+      .optional({ checkFalsy: true })
+      .isInt({ min: 1 })
+      .withMessage("Application ID must be a positive number."),
+  ],
+  rejectInvalidInput,
+  aiController.generateEmailDraft
 );
 
 router.post(

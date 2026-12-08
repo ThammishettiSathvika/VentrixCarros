@@ -4,6 +4,8 @@ const Application = require("../models/Application");
 const Candidate = require("../models/Candidate");
 const Shortlist = require("../models/Shortlist");
 const Interview = require("../models/Interview");
+const sequelize = require("../config/database");
+const { QueryTypes } = require("sequelize");
 
 async function getRecruiterSummary(userId) {
   const user = await User.findByPk(userId);
@@ -90,4 +92,68 @@ async function getRecruiterSummary(userId) {
   };
 }
 
-module.exports = { getRecruiterSummary };
+async function getRecruitmentWorkflow(userId, filters = {}) {
+  const user = await User.findByPk(userId);
+
+  if (!user || user.role !== "recruiter" || !user.company_id) {
+    const error = new Error("A recruiter account linked to a company is required.");
+    error.status = user ? 403 : 404;
+    throw error;
+  }
+
+  const companyId = user.company_id;
+  const jobId = filters.jobId ? Number(filters.jobId) : null;
+  const where = ["company_id = :companyId"];
+  const replacements = { companyId };
+  if (jobId !== null) {
+    if (!Number.isSafeInteger(jobId) || jobId < 1) {
+      const error = new Error("Job ID must be a positive number.");
+      error.status = 400;
+      throw error;
+    }
+    where.push("job_id = :jobId");
+    replacements.jobId = jobId;
+  }
+
+  const [summary] = await sequelize.query(
+    `SELECT
+      COUNT(*) AS total_applications,
+      COALESCE(SUM(
+        CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(screening_details, '$.decision')) IS NOT NULL
+          AND JSON_UNQUOTE(JSON_EXTRACT(screening_details, '$.decision')) NOT IN ('null', '')
+          THEN 1 ELSE 0 END
+      ), 0) AS ai_screened,
+      COALESCE(SUM(
+        CASE WHEN status IN ('submitted', 'reviewing')
+          THEN 1 ELSE 0 END
+      ), 0) AS awaiting_review,
+      COALESCE(SUM(CASE WHEN status = 'shortlisted' THEN 1 ELSE 0 END), 0) AS shortlisted,
+      COALESCE(SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END), 0) AS rejected,
+      COALESCE(SUM(CASE WHEN status = 'hired' THEN 1 ELSE 0 END), 0) AS selected
+    FROM applications
+    WHERE ${where.join(" AND ")}`,
+    {
+      replacements,
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  const jobs = await Job.findAll({
+    where: { company_id: companyId },
+    attributes: ["id", "title", "status"],
+    order: [["created_at", "DESC"]],
+  });
+  return {
+    metrics: {
+      totalApplications: Number(summary.total_applications) || 0,
+      aiScreened: Number(summary.ai_screened) || 0,
+      awaitingReview: Number(summary.awaiting_review) || 0,
+      shortlisted: Number(summary.shortlisted) || 0,
+      rejected: Number(summary.rejected) || 0,
+      selected: Number(summary.selected) || 0,
+    },
+    jobs,
+  };
+}
+
+module.exports = { getRecruiterSummary, getRecruitmentWorkflow };

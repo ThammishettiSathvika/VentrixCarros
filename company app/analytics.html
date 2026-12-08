@@ -970,7 +970,13 @@
       }
     }
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -980,7 +986,7 @@
     </div>
 
     <nav class="nav-list">
-      <a href="dashboard.html" class="nav-item active">
+      <a href="dashboard.html" class="nav-item">
         <span class="nav-icon">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="3" width="7" height="7" rx="1"></rect>
@@ -1063,7 +1069,7 @@
 </span>
         Customer Support
       </a>
-      <a href="analytics.html" class="nav-item">
+      <a href="analytics.html" class="nav-item active">
         <span class="nav-icon">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M4 19V5"></path>

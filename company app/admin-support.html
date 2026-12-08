@@ -683,12 +683,57 @@
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody id="ticketRows">
-                <tr><td colspan="6">Loading tickets...</td></tr>
+            <tbody id="ticketRows">
+  <tr>
+    <td colspan="6">Loading tickets...</td>
+  </tr>
+</tbody>              
+            </table>
+          </div>
+        </section>
+
+        <!-- Customer Queries Section -->
+        <section class="panel" style="margin-top: 24px;">
+          <div class="panel-head">
+            <div>
+              <h2>Customer Queries</h2>
+              <p class="panel-sub">
+                View and manage customer enquiries directly from the database.
+              </p>
+            </div>
+
+            <button id="refreshQueriesButton"
+                    class="btn"
+                    type="button">
+              Refresh Queries
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID / Subject</th>
+                  <th>Customer Details</th>
+                  <th>Department</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="customerQueryRows">
+                <tr>
+                  <td colspan="7">
+                    Loading customer queries...
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
         </section>
+
       </div>
     </main>
   </div>
@@ -1000,7 +1045,181 @@
       localStorage.removeItem("ventrixcarrosUser");
     });
 
+        const customerQueryRows =
+      document.getElementById("customerQueryRows");
+
+    let allCustomerQueries = [];
+
+    async function loadCustomerQueries() {
+      if (!token) {
+        customerQueryRows.innerHTML =
+          '<tr><td colspan="7">Please log in as admin.</td></tr>';
+        return;
+      }
+
+      try {
+        const data = await apiRequest("/admin/support/queries");
+
+        allCustomerQueries = Array.isArray(data.queries)
+          ? data.queries
+          : [];
+
+        renderCustomerQueries(allCustomerQueries);
+
+      } catch (error) {
+        allCustomerQueries = [];
+        customerQueryRows.innerHTML =
+          `<tr><td colspan="7">${escapeHTML(error.message)}</td></tr>`;
+      }
+    }
+
+    function renderCustomerQueries(queries) {
+      if (!queries.length) {
+        customerQueryRows.innerHTML =
+          '<tr><td colspan="7">No customer queries found.</td></tr>';
+        return;
+      }
+
+      customerQueryRows.innerHTML = queries.map((query) => `
+        <tr>
+          <td>
+            <span class="ticket-title">
+              ${escapeHTML(query.ticket_number || "Pending")}
+            </span>
+            <span class="ticket-sub">
+              ${escapeHTML(query.subject)}
+            </span>
+          </td>
+
+          <td>
+            <strong>${escapeHTML(query.customer_name)}</strong>
+            <span class="ticket-sub">
+              ${escapeHTML(query.email)}
+            </span>
+            <span class="ticket-sub">
+              ${escapeHTML(query.phone_number)}
+            </span>
+          </td>
+
+          <td>${escapeHTML(query.department)}</td>
+
+          <td>
+            <span class="pill priority-${escapeHTML(query.priority)}">
+              ${escapeHTML(query.priority)}
+            </span>
+          </td>
+
+          <td>
+            ${escapeHTML(query.status.replace(/_/g, " "))}
+          </td>
+
+          <td>
+            ${escapeHTML(formatDate(
+              query.createdAt || query.created_at
+            ))}
+          </td>
+
+          <td>
+            <div class="row-actions">
+              <button class="btn small-btn query-details"
+                data-id="${Number(query.id)}" type="button">
+                Details
+              </button>
+
+              <button class="btn small-btn query-update"
+                data-id="${Number(query.id)}" type="button">
+                Update
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("refreshQueriesButton")
+      .addEventListener("click", loadCustomerQueries);
+
     loadTickets();
+    loadCustomerQueries();
+    customerQueryRows.addEventListener("click", async (event) => {
+  const detailsButton = event.target.closest(".query-details");
+  const updateButton = event.target.closest(".query-update");
+
+  const button = detailsButton || updateButton;
+  if (!button) return;
+
+  const query = allCustomerQueries.find(
+    (item) => String(item.id) === button.dataset.id
+  );
+
+  if (!query) return;
+
+  if (detailsButton) {
+    alert(
+      "Ticket ID: " + query.ticket_number +
+      "\nCustomer: " + query.customer_name +
+      "\nEmail: " + query.email +
+      "\nPhone: " + query.phone_number +
+      "\nCompany: " + query.company_name +
+      "\nSubject: " + query.subject +
+      "\nDescription: " + query.description +
+      "\nDepartment: " + query.department +
+      "\nPriority: " + query.priority +
+      "\nStatus: " + query.status +
+      "\nSupport Notes: " + (query.call_notes || "No notes")
+    );
+  }
+
+  if (updateButton) {
+    const status = prompt(
+      "Enter status: new, contacted, follow_up, converted, closed",
+      query.status
+    );
+
+    if (status === null) return;
+
+    const selectedStatus = status.trim().toLowerCase();
+
+    if (!["new", "contacted", "follow_up", "closed"]
+      .includes(selectedStatus)) {
+      alert("Choose new, contacted, follow_up or closed. Conversion is handled separately.");
+      return;
+    }
+
+    if (query.support_ticket_id || query.status === "converted") {
+      alert("Manage this converted query through its formal support ticket.");
+      return;
+    }
+
+    const notes = prompt(
+      "Enter customer support notes:",
+      query.call_notes || ""
+    );
+
+    if (notes === null) return;
+
+    updateButton.disabled = true;
+
+    try {
+      await apiRequest("/admin/support/queries/" + query.id, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: selectedStatus,
+          call_notes: notes
+        })
+      });
+
+      await loadCustomerQueries();
+await loadTickets();
+      alert("Customer query updated successfully.");
+
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      updateButton.disabled = false;
+    }
+  }
+  });
   </script>
 </body>
 </html>

@@ -91,18 +91,44 @@ async function createJob(userId, jobData) {
   });
 }
 
-async function listActiveJobs() {
-  return Job.findAll({
+async function listActiveJobs(pagination = null) {
+  const options = {
     where: { status: "active" },
     include: [
       {
         model: Company,
         as: "company",
-        attributes: ["id", "name", "location"],
+        attributes: ["id", "name", "location", "logo_data"],
       },
     ],
-    order: [["created_at", "DESC"]],
+    order: [
+      ["created_at", "DESC"],
+      ["id", "DESC"],
+    ],
+  };
+
+  if (!pagination) {
+    return Job.findAll(options);
+  }
+
+  const { page, limit } = pagination;
+
+  const { count, rows } = await Job.findAndCountAll({
+    ...options,
+    limit,
+    offset: (page - 1) * limit,
+    distinct: true,
   });
+
+  return {
+    jobs: rows,
+    pagination: {
+      page,
+      limit,
+      total: count,
+      totalPages: Math.ceil(count / limit),
+    },
+  };
 }
 
 async function listAllJobsForAdmin() {
@@ -160,7 +186,9 @@ async function listCompanyJobs(userId) {
   const user = await User.findByPk(userId);
 
   if (!user || user.role !== "recruiter" || !user.company_id) {
-    const error = new Error("Recruiter account must be linked to a company.");
+    const error = new Error(
+      "Recruiter account must be linked to a company."
+    );
     error.status = 403;
     throw error;
   }
@@ -168,6 +196,11 @@ async function listCompanyJobs(userId) {
   return Job.findAll({
     where: { company_id: user.company_id },
     include: [
+      {
+        model: Company,
+        as: "company",
+        attributes: ["id", "name", "logo_data"],
+      },
       {
         model: Application,
         as: "applications",

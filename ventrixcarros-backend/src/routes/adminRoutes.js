@@ -3,6 +3,7 @@ const authenticateToken = require("../middleware/auth");
 const adminOnly = require("../middleware/adminOnly");
 const adminController = require("../controllers/adminController");
 const adminSupportController = require("../controllers/adminSupportController");
+const supportController = require("../controllers/supportController");
 const ActivityLog = require("../models/ActivityLog");
 const User = require("../models/User");
 
@@ -53,6 +54,8 @@ router.get("/plans", adminController.getPlans);
 router.get("/notifications", adminController.getNotifications);
 router.post("/plans", adminController.addPlan);
 router.get("/support", adminSupportController.getTickets);
+router.get("/support/queries", supportController.getQueries);
+router.patch("/support/queries/:id", supportController.updateQuery);
 router.post("/support", adminSupportController.createTicket);
 router.patch("/support/:id", adminSupportController.updateTicket);
 router.get("/settings", adminController.getSettings);

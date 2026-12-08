@@ -641,6 +641,47 @@
       margin-bottom: 14px;
     }
 
+    .job-description-card {
+      grid-column: 1 / -1;
+      scroll-margin-top: 90px;
+    }
+
+    .job-description-input-grid,
+    .job-description-output {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
+    }
+
+    .job-description-input-grid > div,
+    .job-section-editor {
+      min-width: 0;
+    }
+
+    .job-description-field-wide,
+    .job-section-wide {
+      grid-column: 1 / -1;
+    }
+
+    .job-section-editor {
+      margin-top: 14px;
+    }
+
+    .job-section-editor textarea {
+      min-height: 132px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .job-description-status {
+      min-height: 1.5em;
+    }
+
+    .job-description-output {
+      gap: 0 16px;
+      margin-top: 8px;
+    }
+
     .screening-status {
       color: var(--muted);
       font-size: 13px;
@@ -751,6 +792,20 @@
         grid-template-columns: 1fr;
       }
 
+      .job-description-input-grid,
+      .job-description-output {
+        grid-template-columns: 1fr;
+      }
+
+      .job-description-field-wide,
+      .job-section-wide {
+        grid-column: auto;
+      }
+
+      .job-description-actions .btn {
+        width: 100%;
+      }
+
       .search-wrap {
         order: 3;
         max-width: 100%;
@@ -763,7 +818,13 @@
       }
     }
   </style>
-  <script src="config.js"></script>
+  <style>
+  html {
+    visibility: hidden;
+  }
+</style>
+<script src="config.js"></script>
+<script src="subscription-guard.js"></script>
 </head>
 
 <body>
@@ -1026,17 +1087,89 @@
         <!-- AI features grid -->
         <div class="features-grid">
           <!-- AI Job Description Generator -->
-          <div class="feature-card reveal-up delay-1">
+          <div class="feature-card job-description-card reveal-up delay-1" id="job-description-generator">
             <div class="feature-head">
               <h2 class="feature-title">AI Job Description Generator</h2>
               <div class="feature-icon">✍️</div>
             </div>
             <p class="feature-text">
-              Generate clear, inclusive, and attractive job descriptions from a few inputs like role title, must-have skills, and seniority.
+              Create a role-specific draft with AI, review every section, and continue to the existing job posting form.
             </p>
-            <div class="feature-actions">
-              <button class="btn btn-primary">Generate JD</button>
-              <button class="btn btn-outline">Use template</button>
+            <div class="job-description-input-grid">
+              <div class="job-description-field-wide">
+                <label class="screening-label" for="jobDescriptionTitle">Job Title *</label>
+                <input class="screening-select" id="jobDescriptionTitle" type="text" maxlength="150" required placeholder="e.g. Full Stack Developer" />
+              </div>
+              <div>
+                <label class="screening-label" for="jobDescriptionDepartment">Department (optional)</label>
+                <input class="screening-select" id="jobDescriptionDepartment" type="text" maxlength="100" placeholder="e.g. Engineering" />
+              </div>
+              <div>
+                <label class="screening-label" for="jobDescriptionExperience">Experience level (optional)</label>
+                <input class="screening-select" id="jobDescriptionExperience" type="text" maxlength="100" placeholder="e.g. Mid-level or 3–5 years" />
+              </div>
+              <div>
+                <label class="screening-label" for="jobDescriptionEmploymentType">Employment type (optional)</label>
+                <select class="screening-select" id="jobDescriptionEmploymentType">
+                  <option value="">Select employment type</option>
+                  <option value="full_time">Full-time</option>
+                  <option value="part_time">Part-time</option>
+                  <option value="contract">Contract</option>
+                  <option value="internship">Internship</option>
+                </select>
+              </div>
+              <div>
+                <label class="screening-label" for="jobDescriptionLocation">Location (optional)</label>
+                <input class="screening-select" id="jobDescriptionLocation" type="text" maxlength="150" placeholder="e.g. Bengaluru or Remote" />
+              </div>
+              <div class="job-description-field-wide">
+                <label class="screening-label" for="jobDescriptionSkills">Required skills (optional)</label>
+                <textarea class="screening-select" id="jobDescriptionSkills" rows="3" maxlength="2500" placeholder="Add role-specific skills, separated by commas or lines"></textarea>
+              </div>
+              <div class="job-description-field-wide">
+                <label class="screening-label" for="jobDescriptionDetails">Additional role details (optional)</label>
+                <textarea class="screening-select" id="jobDescriptionDetails" rows="3" maxlength="2000" placeholder="Add role-specific context for the AI to consider"></textarea>
+              </div>
+            </div>
+            <div class="feature-actions job-description-actions">
+              <button class="btn btn-primary" id="generateJobDescriptionButton" type="button">Generate with AI</button>
+              <button class="btn btn-outline" id="useJobDescriptionTemplateButton" type="button">Use template</button>
+              <button class="btn btn-outline" id="continueToPostJobButton" type="button" disabled>Continue to Post Job</button>
+            </div>
+            <p class="screening-status job-description-status" id="jobDescriptionStatus" role="status" aria-live="polite">AI-generated content is a draft. Review each section before posting.</p>
+            <div class="job-description-output" id="jobDescriptionOutput" hidden>
+              <div class="job-section-editor job-section-wide">
+                <label class="screening-label" for="jobSectionOverview">1. Job Overview</label>
+                <textarea class="screening-select" id="jobSectionOverview" data-job-section="overview"></textarea>
+              </div>
+              <div class="job-section-editor job-section-wide">
+                <label class="screening-label" for="jobSectionScope">2. Job Scope</label>
+                <textarea class="screening-select" id="jobSectionScope" data-job-section="scope"></textarea>
+              </div>
+              <div class="job-section-editor">
+                <label class="screening-label" for="jobSectionResponsibilities">3. Roles and Responsibilities</label>
+                <textarea class="screening-select" id="jobSectionResponsibilities" data-job-section="responsibilities"></textarea>
+              </div>
+              <div class="job-section-editor">
+                <label class="screening-label" for="jobSectionTechnicalSkills">4. Required Technical Skills</label>
+                <textarea class="screening-select" id="jobSectionTechnicalSkills" data-job-section="requiredTechnicalSkills"></textarea>
+              </div>
+              <div class="job-section-editor">
+                <label class="screening-label" for="jobSectionPreferredSkills">5. Preferred Skills</label>
+                <textarea class="screening-select" id="jobSectionPreferredSkills" data-job-section="preferredSkills"></textarea>
+              </div>
+              <div class="job-section-editor">
+                <label class="screening-label" for="jobSectionEducation">6. Educational Qualifications</label>
+                <textarea class="screening-select" id="jobSectionEducation" data-job-section="educationalQualifications"></textarea>
+              </div>
+              <div class="job-section-editor">
+                <label class="screening-label" for="jobSectionExperience">7. Experience Requirements</label>
+                <textarea class="screening-select" id="jobSectionExperience" data-job-section="experienceRequirements"></textarea>
+              </div>
+              <div class="job-section-editor job-section-wide">
+                <label class="screening-label" for="jobSectionCompetencies">8. Key Competencies</label>
+                <textarea class="screening-select" id="jobSectionCompetencies" data-job-section="keyCompetencies"></textarea>
+              </div>
             </div>
           </div>
 
@@ -1049,22 +1182,16 @@
             <p class="feature-text">
               Compare each applicant’s resume and profile with job-specific skills, qualifications, and experience requirements.
             </p>
-            <p class="screening-note">Each application receives an evidence-based score and a configurable SELECTED, REJECTED, or REVIEW REQUIRED outcome. Incomplete evidence and borderline scores always require recruiter review.</p>
+            <p class="screening-note">Each application receives an evidence-based score and a configurable SELECTED, REJECTED, or REVIEW REQUIRED recommendation. Incomplete evidence and borderline scores always require recruiter review; recruiters make the final decision.</p>
             <label class="screening-label" for="screenJobSelect">Choose one of your active jobs</label>
             <select id="screenJobSelect" class="screening-select">
               <option value="">Loading your jobs…</option>
             </select>
-            <label class="screening-label" for="screenCandidateSelect">Candidate to screen</label>
-            <select id="screenCandidateSelect" class="screening-select">
-              <option value="">Select an applicant, or leave blank for bulk screening</option>
-            </select>
-            <label class="screening-label" for="resumeUpload">Upload resume (PDF, DOC, DOCX, or TXT)</label>
-            <input id="resumeUpload" class="screening-select" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" />
             <div class="feature-actions">
-              <button class="btn btn-primary" id="runScreeningButton" type="button">Run screening</button>
-              <button class="btn btn-outline" id="viewScoresButton" type="button">View scores</button>
+              <button class="btn btn-primary" id="runScreeningButton" type="button">Screen candidates</button>
             </div>
             <p id="screeningStatus" class="screening-status" role="status" aria-live="polite"></p>
+            <progress id="screeningProgress" aria-label="Screening applications" hidden></progress>
             <div id="screeningResults" class="screening-results" hidden></div>
           </div>          <!-- AI Interview Question Generator -->
           <div class="feature-card reveal-up delay-3">
@@ -1135,12 +1262,10 @@
     const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
     const authToken = localStorage.getItem("ventrixcarrosToken");
     const jobSelect = document.getElementById("screenJobSelect");
-    const candidateSelect = document.getElementById("screenCandidateSelect");
-    const resumeUpload = document.getElementById("resumeUpload");
     const screeningStatus = document.getElementById("screeningStatus");
+    const screeningProgress = document.getElementById("screeningProgress");
     const screeningResults = document.getElementById("screeningResults");
     const runScreeningButton = document.getElementById("runScreeningButton");
-    const viewScoresButton = document.getElementById("viewScoresButton");
     let latestScreeningResults = [];
     const savedToolOutputs = new WeakMap();
 
@@ -1244,7 +1369,7 @@
         const missing = document.createElement("p");
         missing.textContent = "Skills not listed: " + ((result.missingSkills || []).join(", ") || "None");
         const decision = document.createElement("p");
-        decision.textContent = "AI decision: " + (result.decision || "REVIEW REQUIRED");
+        decision.textContent = "AI recommendation: " + (result.decision || "REVIEW REQUIRED");
         const reason = document.createElement("p");
         reason.textContent = result.decisionReason || "Recruiter review is required.";
         const summary = document.createElement("p");
@@ -1325,28 +1450,6 @@
       }
     }
 
-    function loadScreeningCandidates() {
-      const jobId = Number(jobSelect.value);
-      candidateSelect.replaceChildren();
-      const defaultOption = document.createElement("option");
-      defaultOption.value = "";
-      defaultOption.textContent = "Select an applicant, or leave blank for bulk screening";
-      candidateSelect.appendChild(defaultOption);
-
-      (window.screeningApplications || [])
-        .filter((application) => Number(application.job?.id) === jobId)
-        .forEach((application) => {
-          const option = document.createElement("option");
-          option.value = application.candidate?.id || "";
-          option.textContent =
-            (application.candidate?.name || "Candidate") +
-            " (Application #" + application.id + ")";
-          candidateSelect.appendChild(option);
-        });
-    }
-
-    jobSelect.addEventListener("change", loadScreeningCandidates);
-
     runScreeningButton.addEventListener("click", async () => {
       const jobId = Number(jobSelect.value);
       if (!jobId) {
@@ -1355,67 +1458,49 @@
       }
 
       runScreeningButton.disabled = true;
-      setScreeningStatus("AI is reviewing the applicants against the job requirements…");
+      screeningProgress.hidden = false;
+      screeningProgress.removeAttribute("value");
+      const eligibleCount = (window.screeningApplications || []).filter(
+        (application) =>
+          Number(application.job?.id || application.job_id) === jobId &&
+          ["submitted", "reviewing"].includes(application.status) &&
+          !application.screening_details?.decision
+      ).length;
+      setScreeningStatus(
+        eligibleCount
+          ? `Screening ${eligibleCount} eligible application${eligibleCount === 1 ? "" : "s"} against the selected job…`
+          : "Checking saved screening results for the selected job…"
+      );
       screeningResults.hidden = true;
 
       try {
-        const candidateId = Number(candidateSelect.value);
-        const resume = resumeUpload.files && resumeUpload.files[0];
-
-        if (resume) {
-          if (!candidateId) {
-            throw new Error("Select the applicant whose resume is being screened.");
-          }
-          const formData = new FormData();
-          formData.append("jobId", String(jobId));
-          formData.append("candidateId", String(candidateId));
-          formData.append("resume", resume);
-
-          const response = await fetch(API_BASE_URL + "/ai/screen-resume", {
-            method: "POST",
-            headers: { Authorization: "Bearer " + authToken },
-            body: formData,
-          });
-          const data = await readApiResponse(response);
-          const result = data.result;
-          latestScreeningResults = [result];
-          renderScreeningResults(latestScreeningResults);
-          setScreeningStatus("Resume screening completed. Redirecting to the candidate profile…");
-          window.location.href =
-            "candidate-detail.html?applicationId=" +
-            encodeURIComponent(result.applicationId);
-          return;
-        }
-
-
-        const data = await postAiRequest("screen", {
-          jobId,
-          ...(candidateId ? { candidateId } : {}),
-        });
+        const data = await postAiRequest("screen", { jobId });
         latestScreeningResults = data.results || [];
         renderScreeningResults(latestScreeningResults);
-        if (candidateId && latestScreeningResults[0]?.applicationId) {
-          setScreeningStatus("Screening completed. Redirecting to the candidate profile…");
-          window.location.href =
-            "candidate-detail.html?applicationId=" +
-            encodeURIComponent(latestScreeningResults[0].applicationId);
-          return;
+        const summary = {
+          jobId,
+          screened: latestScreeningResults.length,
+          selected: latestScreeningResults.filter((item) => item.decision === "SELECTED").length,
+          rejected: latestScreeningResults.filter((item) => item.decision === "REJECTED").length,
+          reviewRequired: latestScreeningResults.filter((item) => item.decision === "REVIEW REQUIRED").length,
+          completedAt: new Date().toISOString(),
+        };
+        try {
+          sessionStorage.setItem("ventrixcarros.screeningSummary", JSON.stringify(summary));
+        } catch {
+          setScreeningStatus("Screening completed; opening the filtered Candidates page.");
         }
-        setScreeningStatus(data.message || "Screening completed for all applicants.");
+        setScreeningStatus(
+          `Screening complete: ${summary.screened} application${summary.screened === 1 ? "" : "s"}. Opening Candidates…`
+        );
+        screeningProgress.hidden = true;
+        window.location.href = "candidates.html?jobId=" + encodeURIComponent(jobId);
       } catch (error) {
         setScreeningStatus(error.message || "Screening failed. Please try again.");
+        screeningProgress.hidden = true;
       } finally {
         runScreeningButton.disabled = false;
       }
-    });
-
-    viewScoresButton.addEventListener("click", () => {
-      if (!latestScreeningResults.length) {
-        setScreeningStatus("Run screening first to calculate scores.");
-        return;
-      }
-      screeningResults.hidden = false;
-      screeningResults.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     const featureCards = Array.from(document.querySelectorAll(".feature-card"));
@@ -1428,52 +1513,180 @@
     const biasCard = cardByTitle("AI Diversity & Bias Check");
     const optimizerCard = cardByTitle("AI Time-to-Hire Optimizer");
 
-    const jdButtons = jobDescriptionCard.querySelectorAll(".feature-actions .btn");
-    jdButtons[0].addEventListener("click", () => {
-      const title = window.prompt("Enter the job title:");
-      if (!title || !title.trim()) return;
-      const skillsText = window.prompt("Enter required skills, separated by commas:");
-      if (!skillsText || !skillsText.trim()) return;
+    const jobDescriptionSectionLabels = {
+      overview: "Job Overview",
+      scope: "Job Scope",
+      responsibilities: "Roles and Responsibilities",
+      requiredTechnicalSkills: "Required Technical Skills",
+      preferredSkills: "Preferred Skills",
+      educationalQualifications: "Educational Qualifications",
+      experienceRequirements: "Experience Requirements",
+      keyCompetencies: "Key Competencies",
+    };
+    const jobDescriptionSectionKeys = Object.keys(jobDescriptionSectionLabels);
+    const jobDescriptionFields = Array.from(
+      jobDescriptionCard.querySelectorAll("[data-job-section]")
+    );
+    const jobDescriptionTitleInput = document.getElementById("jobDescriptionTitle");
+    const jobDescriptionStatus = document.getElementById("jobDescriptionStatus");
+    const jobDescriptionOutput = document.getElementById("jobDescriptionOutput");
+    const generateJobDescriptionButton = document.getElementById("generateJobDescriptionButton");
+    const useJobDescriptionTemplateButton = document.getElementById("useJobDescriptionTemplateButton");
+    const continueToPostJobButton = document.getElementById("continueToPostJobButton");
+    let lastAppliedJobSections = null;
+    let lastAppliedJobSource = null;
 
-      const seniority = window.prompt("Enter seniority (optional, for example: Entry-level):") || "";
-      const location = window.prompt("Enter location (optional):") || "";
-      const employmentType = window.prompt("Enter employment type (optional, for example: Full-time):") || "";
-      const extraDetails = window.prompt("Add any other job details (optional):") || "";
-      const skills = skillsText.split(",").map((skill) => skill.trim()).filter(Boolean);
+    function collectJobDescriptionSections() {
+      return Object.fromEntries(jobDescriptionFields.map((field) => [
+        field.dataset.jobSection,
+        field.value,
+      ]));
+    }
 
-      runCardTool(jdButtons[0], jobDescriptionCard, "Generating…", async () => {
-        const data = await postAiRequest("job-description", {
-          title: title.trim(),
-          seniority: seniority.trim(),
-          skills,
-          location: location.trim(),
-          employmentType: employmentType.trim(),
-          extraDetails: extraDetails.trim(),
-        });
-        return data.description || "The generator returned no description.";
+    function hasEditedJobDescriptionSections() {
+      if (!lastAppliedJobSections) return false;
+      const current = collectJobDescriptionSections();
+      return jobDescriptionSectionKeys.some(
+        (key) => current[key] !== lastAppliedJobSections[key]
+      );
+    }
+
+    function confirmJobDescriptionReplacement() {
+      return !hasEditedJobDescriptionSections() || window.confirm(
+        "You have edited the current sections. Replace those edits with new content?"
+      );
+    }
+
+    function applyJobDescriptionSections(sections, source) {
+      jobDescriptionFields.forEach((field) => {
+        field.value = sections[field.dataset.jobSection];
       });
+      jobDescriptionOutput.hidden = false;
+      continueToPostJobButton.disabled = false;
+      lastAppliedJobSections = collectJobDescriptionSections();
+      lastAppliedJobSource = source;
+      generateJobDescriptionButton.textContent =
+        source === "ai" ? "Regenerate with AI" : "Generate with AI";
+    }
+
+    const jobDescriptionTemplate = {
+      overview: "[Describe the purpose and expected outcomes of this role.]",
+      scope: "[Describe the products, services, systems, or team scope this role supports.]",
+      responsibilities: "- [Add a role-specific responsibility]\n- [Add another responsibility]",
+      requiredTechnicalSkills: "- [Add a required technical skill]\n- [Add another required skill]",
+      preferredSkills: "- [Add a preferred skill or tool]",
+      educationalQualifications: "[Add relevant qualifications or equivalent experience.]",
+      experienceRequirements: "[Add role-relevant experience expectations.]",
+      keyCompetencies: "- [Add a competency relevant to success in this role]",
+    };
+
+    useJobDescriptionTemplateButton.addEventListener("click", () => {
+      if (!confirmJobDescriptionReplacement()) return;
+      applyJobDescriptionSections(jobDescriptionTemplate, "template");
+      jobDescriptionStatus.textContent =
+        "Template loaded (not AI-generated). Replace every bracketed prompt before continuing.";
     });
 
-    jdButtons[1].addEventListener("click", () => {
-      const template = [
-        "Job title: [Enter role title]",
-        "",
-        "About the role:",
-        "[Describe the purpose of the role and its main responsibilities.]",
-        "",
-        "Responsibilities:",
-        "• [Responsibility 1]",
-        "• [Responsibility 2]",
-        "• [Responsibility 3]",
-        "",
-        "Required skills:",
-        "• [Required skill 1]",
-        "• [Required skill 2]",
-        "",
-        "Experience and qualifications:",
-        "[Add only requirements that are genuinely needed for this role.]",
-      ].join("\n");
-      showCardOutput(jobDescriptionCard, template);
+    generateJobDescriptionButton.addEventListener("click", async () => {
+      if (!jobDescriptionTitleInput.reportValidity()) return;
+      if (!confirmJobDescriptionReplacement()) return;
+
+      const originalLabel = generateJobDescriptionButton.textContent;
+      generateJobDescriptionButton.disabled = true;
+      useJobDescriptionTemplateButton.disabled = true;
+      continueToPostJobButton.disabled = true;
+      generateJobDescriptionButton.textContent = "Generating…";
+      jobDescriptionStatus.textContent = "Generating job description with AI…";
+
+      const skills = document.getElementById("jobDescriptionSkills").value
+        .split(/[,\n]/)
+        .map((skill) => skill.trim())
+        .filter(Boolean);
+
+      try {
+        const data = await postAiRequest("job-description", {
+          title: jobDescriptionTitleInput.value.trim(),
+          department: document.getElementById("jobDescriptionDepartment").value.trim(),
+          seniority: document.getElementById("jobDescriptionExperience").value.trim(),
+          employmentType: document.getElementById("jobDescriptionEmploymentType").value,
+          location: document.getElementById("jobDescriptionLocation").value.trim(),
+          skills,
+          extraDetails: document.getElementById("jobDescriptionDetails").value.trim(),
+        });
+
+        if (!data.sections || jobDescriptionSectionKeys.some(
+          (key) => typeof data.sections[key] !== "string" || !data.sections[key].trim()
+        )) {
+          throw new Error("The AI response did not contain all required job description sections.");
+        }
+
+        applyJobDescriptionSections(data.sections, "ai");
+        jobDescriptionStatus.textContent =
+          "AI draft generated. Review and edit every section before continuing.";
+      } catch (error) {
+        jobDescriptionStatus.textContent =
+          "AI generation failed: " + (error.message || "Please try again.");
+      } finally {
+        generateJobDescriptionButton.disabled = false;
+        useJobDescriptionTemplateButton.disabled = false;
+        continueToPostJobButton.disabled = !lastAppliedJobSections;
+        generateJobDescriptionButton.textContent =
+          lastAppliedJobSource === "ai" ? "Regenerate with AI" : originalLabel;
+      }
+    });
+
+    function jobDescriptionText() {
+      const sections = collectJobDescriptionSections();
+      return jobDescriptionSectionKeys
+        .map((key) => `${jobDescriptionSectionLabels[key]}\n${sections[key].trim()}`)
+        .join("\n\n");
+    }
+
+    continueToPostJobButton.addEventListener("click", () => {
+      if (!jobDescriptionTitleInput.reportValidity()) return;
+      const sections = collectJobDescriptionSections();
+      const missingSections = jobDescriptionSectionKeys.filter(
+        (key) => !sections[key].trim()
+      );
+      if (missingSections.length) {
+        jobDescriptionStatus.textContent =
+          "Complete all eight sections before continuing.";
+        return;
+      }
+      if (
+        lastAppliedJobSource === "template" &&
+        Object.values(sections).some((value) => /\[[^\]]+\]/.test(value))
+      ) {
+        jobDescriptionStatus.textContent =
+          "Replace all bracketed template prompts before continuing.";
+        return;
+      }
+
+      const description = jobDescriptionText();
+      if (description.length > 10000) {
+        jobDescriptionStatus.textContent =
+          "The combined description exceeds the 10,000-character posting limit. Shorten the sections before continuing.";
+        return;
+      }
+
+      const draft = {
+        title: jobDescriptionTitleInput.value.trim(),
+        department: document.getElementById("jobDescriptionDepartment").value.trim(),
+        experienceLevel: document.getElementById("jobDescriptionExperience").value.trim(),
+        employmentType: document.getElementById("jobDescriptionEmploymentType").value,
+        location: document.getElementById("jobDescriptionLocation").value.trim(),
+        sections,
+        description,
+      };
+
+      try {
+        sessionStorage.setItem("ventrixcarros.generatedJobDraft", JSON.stringify(draft));
+        window.location.href = "job-posting.html";
+      } catch (error) {
+        console.error("Could not transfer the generated job details:", error);
+        jobDescriptionStatus.textContent =
+          "Could not transfer the job details to the posting form. Check that browser session storage is available.";
+      }
     });
 
     const interviewButtons = interviewCard.querySelectorAll(".feature-actions .btn");
